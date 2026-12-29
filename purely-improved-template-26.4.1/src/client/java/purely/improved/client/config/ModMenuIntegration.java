@@ -1,0 +1,59 @@
+package purely.improved.client.config;
+
+import com.terraformersmc.modmenu.api.ConfigScreenFactory;
+import com.terraformersmc.modmenu.api.ModMenuApi;
+import me.shedaniel.clothconfig2.api.ConfigBuilder;
+import me.shedaniel.clothconfig2.api.ConfigCategory;
+import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
+import me.shedaniel.clothconfig2.impl.builders.SubCategoryBuilder;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import purely.improved.config.ModConfig;
+
+import java.util.function.Consumer;
+
+public class ModMenuIntegration implements ModMenuApi {
+	@Override
+	public ConfigScreenFactory<?> getModConfigScreenFactory() {
+		return ModMenuIntegration::createScreen;
+	}
+
+	private static Screen createScreen(Screen parent) {
+		ModConfig config = ModConfig.get();
+		ConfigBuilder builder = ConfigBuilder.create()
+				.setParentScreen(parent)
+				.setTitle(Component.translatable("purely-improved.config.title"))
+				.setSavingRunnable(ModConfig::save);
+		ConfigCategory category = builder.getOrCreateCategory(Component.translatable("purely-improved.config.general"));
+		ConfigEntryBuilder entries = builder.entryBuilder();
+
+		// Every feature group gets its own collapsible section.
+		SubCategoryBuilder lighting = entries.startSubCategory(Component.translatable("purely-improved.config.lighting"));
+		add(lighting, entries, "enabled", config.enabled, value -> config.enabled = value);
+		add(lighting, entries, "heldItems", config.heldItems, value -> config.heldItems = value);
+		add(lighting, entries, "droppedItems", config.droppedItems, value -> config.droppedItems = value);
+		add(lighting, entries, "burningEntities", config.burningEntities, value -> config.burningEntities = value);
+		lighting.setExpanded(false);
+		category.addEntry(lighting.build());
+
+		SubCategoryBuilder graves = entries.startSubCategory(Component.translatable("purely-improved.config.gravesSection"));
+		add(graves, entries, "graves", config.graves, value -> config.graves = value);
+		graves.setExpanded(false);
+		category.addEntry(graves.build());
+
+		SubCategoryBuilder inventory = entries.startSubCategory(Component.translatable("purely-improved.config.inventory"));
+		add(inventory, entries, "scrollTransfer", config.scrollTransfer, value -> config.scrollTransfer = value);
+		add(inventory, entries, "flyingItems", config.flyingItems, value -> config.flyingItems = value);
+		inventory.setExpanded(false);
+		category.addEntry(inventory.build());
+
+		return builder.build();
+	}
+
+	private static void add(SubCategoryBuilder section, ConfigEntryBuilder entries, String key, boolean current, Consumer<Boolean> save) {
+		section.add(entries.startBooleanToggle(Component.translatable("purely-improved.config." + key), current)
+				.setDefaultValue(true)
+				.setSaveConsumer(save)
+				.build());
+	}
+}

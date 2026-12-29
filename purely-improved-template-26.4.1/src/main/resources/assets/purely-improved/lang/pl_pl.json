@@ -1,0 +1,18 @@
+{
+	"purely-improved.config.title": "Purely Improved - ustawienia",
+	"purely-improved.config.lighting": "Dynamiczne oświetlenie",
+	"purely-improved.config.enabled": "Włączone",
+	"purely-improved.config.heldItems": "Światło z trzymanych przedmiotów",
+	"purely-improved.config.droppedItems": "Światło z wyrzuconych przedmiotów",
+	"purely-improved.config.burningEntities": "Światło z płonących istot",
+	"purely-improved.config.general": "Funkcje",
+	"purely-improved.config.gravesSection": "Groby",
+	"purely-improved.config.graves": "Grób po śmierci",
+	"block.purely-improved.grave": "Grób",
+	"purely-improved.grave.created": "Twój grób stoi na: %s, %s, %s",
+	"purely-improved.grave.notOwner": "To nie jest Twój grób.",
+	"purely-improved.grave.label": "Grób gracza %s",
+	"purely-improved.config.inventory": "Ekwipunek",
+	"purely-improved.config.scrollTransfer": "Przenoszenie scrollem",
+	"purely-improved.config.flyingItems": "Lecące przedmioty"
+}

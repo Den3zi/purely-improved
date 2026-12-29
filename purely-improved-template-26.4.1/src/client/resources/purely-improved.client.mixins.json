@@ -3,7 +3,10 @@
 	"package": "purely.improved.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"ExampleClientMixin"
+		"BrightnessGetterMixin",
+		"EntityRendererMixin",
+		"ContainerScreenAccessor",
+		"SlotClickMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -3,6 +3,8 @@ package purely.improved;
 import net.fabricmc.api.ModInitializer;
 
 import net.minecraft.resources.Identifier;
+import purely.improved.config.ModConfig;
+import purely.improved.grave.GraveContent;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,7 +23,8 @@ public class PurelyImproved implements ModInitializer {
 		// However, some things (like resources) may still be uninitialized.
 		// Proceed with mild caution.
 
-		LOGGER.info("Hello Fabric world!");
+		ModConfig.load();
+		GraveContent.register();
 	}
 
 	public static Identifier id(String path) {

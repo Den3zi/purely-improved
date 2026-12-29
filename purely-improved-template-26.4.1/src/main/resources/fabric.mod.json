@@ -3,14 +3,10 @@
 	"id": "purely-improved",
 	"version": "${version}",
 	"name": "Purely Improved",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"description": "Improves vanilla Minecraft mechanics. Base for the other Purely mods.",
 	"authors": [
-		"Me!"
+		"Den3zi"
 	],
-	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
-	},
 	"license": "CC0-1.0",
 	"icon": "assets/purely-improved/icon.png",
 	"environment": "*",
@@ -20,6 +16,9 @@
 		],
 		"client": [
 			"purely.improved.client.PurelyImprovedClient"
+		],
+		"modmenu": [
+			"purely.improved.client.config.ModMenuIntegration"
 		]
 	},
 	"mixins": [
@@ -33,6 +32,7 @@
 		"fabricloader": ">=0.20.1",
 		"minecraft": "~26.4.1",
 		"java": ">=25",
-		"fabric-api": "*"
+		"fabric-api": "*",
+		"cloth-config": "*"
 	}
 }

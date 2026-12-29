@@ -3,7 +3,7 @@
 	"package": "purely.improved.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"ExampleMixin"
+		"GraveDeathMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

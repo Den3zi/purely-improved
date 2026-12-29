@@ -1,0 +1,18 @@
+{
+	"purely-improved.config.title": "Purely Improved settings",
+	"purely-improved.config.lighting": "Dynamic lighting",
+	"purely-improved.config.enabled": "Enabled",
+	"purely-improved.config.heldItems": "Light from held items",
+	"purely-improved.config.droppedItems": "Light from dropped items",
+	"purely-improved.config.burningEntities": "Light from burning entities",
+	"purely-improved.config.general": "Features",
+	"purely-improved.config.gravesSection": "Graves",
+	"purely-improved.config.graves": "Grave on death",
+	"block.purely-improved.grave": "Grave",
+	"purely-improved.grave.created": "Your grave is at: %s, %s, %s",
+	"purely-improved.grave.notOwner": "This is not your grave.",
+	"purely-improved.grave.label": "Grave of %s",
+	"purely-improved.config.inventory": "Inventory",
+	"purely-improved.config.scrollTransfer": "Scroll to move items",
+	"purely-improved.config.flyingItems": "Flying items"
+}
