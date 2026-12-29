@@ -1,0 +1,38 @@
+{
+	"schemaVersion": 1,
+	"id": "purely-improved",
+	"version": "${version}",
+	"name": "Purely Improved",
+	"description": "This is an example description! Tell everyone what your mod is about!",
+	"authors": [
+		"Me!"
+	],
+	"contact": {
+		"homepage": "https://fabricmc.net/",
+		"sources": "https://github.com/FabricMC/fabric-example-mod"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/purely-improved/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"purely.improved.PurelyImproved"
+		],
+		"client": [
+			"purely.improved.client.PurelyImprovedClient"
+		]
+	},
+	"mixins": [
+		"purely-improved.mixins.json",
+		{
+			"config": "purely-improved.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4.1",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
