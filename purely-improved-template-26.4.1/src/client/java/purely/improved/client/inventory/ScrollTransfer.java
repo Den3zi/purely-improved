@@ -123,6 +123,7 @@ public final class ScrollTransfer {
 	/** Pick up the stack, put one item down, put the rest back. */
 	private static void moveOne(AbstractContainerScreen<?> screen, SlotWidget from, SlotWidget to) {
 		ItemStack one = from.slot().getItem().copyWithCount(1);
+		ItemStack previous = to.slot().getItem().copy();
 		click(screen, from, 0, ContainerInput.PICKUP);
 		click(screen, to, 1, ContainerInput.PICKUP);
 
@@ -130,7 +131,7 @@ public final class ScrollTransfer {
 			click(screen, from, 0, ContainerInput.PICKUP);
 		}
 
-		FlyingItems.fly(one, from.slot(), to.slot());
+		FlyingItems.fly(one, from.slot(), to.slot(), previous);
 	}
 
 	private static void click(AbstractContainerScreen<?> screen, SlotWidget widget, int button, ContainerInput input) {

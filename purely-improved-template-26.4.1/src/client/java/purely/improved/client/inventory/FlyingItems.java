@@ -16,7 +16,7 @@ import java.util.List;
 public final class FlyingItems {
 	private static final long DURATION = 180_000_000L;
 
-	private record Flight(ItemStack stack, int fromX, int fromY, int toX, int toY, long start) {
+	private record Flight(ItemStack stack, Slot to, ItemStack previous, int fromX, int fromY, int toX, int toY, long start) {
 	}
 
 	private static final List<Flight> FLIGHTS = new ArrayList<>();
@@ -42,36 +42,48 @@ public final class FlyingItems {
 		}
 	}
 
-	public static void afterClick(AbstractContainerScreen<?> screen, int slotId, ContainerInput input) {
+	public static void afterClick(AbstractContainerScreen<?> screen, Slot clicked, ContainerInput input) {
 		List<Slot> slots = screen.getMenu().slots;
 
-		if (before == null || slotId < 0 || slotId >= slots.size() || before.size() != slots.size()) {
+		if (before == null || before.size() != slots.size()) {
 			before = null;
 			return;
 		}
 
-		Slot clicked = slots.get(slotId);
-
 		for (int i = 0; i < slots.size(); i++) {
-			if (i == slotId) continue;
+			if (slots.get(i) == clicked) continue;
 
 			Slot slot = slots.get(i);
 			ItemStack old = before.get(i);
 			ItemStack now = slot.getItem();
 
 			if (input == ContainerInput.QUICK_MOVE && now.getCount() > (old.isEmpty() ? 0 : old.getCount())) {
-				fly(now, clicked, slot);
+				fly(now, clicked, slot, old);
 			} else if (input == ContainerInput.PICKUP_ALL && !old.isEmpty() && now.getCount() < old.getCount()) {
-				fly(old, slot, clicked);
+				fly(old, slot, clicked, null);
 			}
 		}
 
 		before = null;
 	}
 
-	public static void fly(ItemStack stack, Slot from, Slot to) {
+	/** While something flies into a slot, the slot still shows what it held before. */
+	public static ItemStack displayed(Slot slot, ItemStack actual) {
+		long now = System.nanoTime();
+
+		for (Flight flight : FLIGHTS) {
+			if (flight.to == slot && flight.previous != null && now - flight.start <= DURATION) {
+				return flight.previous;
+			}
+		}
+
+		return actual;
+	}
+
+	/** previous is what the target slot shows until the item lands, or null to leave the slot as it is. */
+	public static void fly(ItemStack stack, Slot from, Slot to, ItemStack previous) {
 		if (ModConfig.get().flyingItems && FLIGHTS.size() < 64) {
-			FLIGHTS.add(new Flight(stack.copy(), from.x, from.y, to.x, to.y, System.nanoTime()));
+			FLIGHTS.add(new Flight(stack.copy(), to, previous, from.x, from.y, to.x, to.y, System.nanoTime()));
 		}
 	}
 

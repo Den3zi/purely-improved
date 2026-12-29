@@ -6,7 +6,8 @@
 		"BrightnessGetterMixin",
 		"EntityRendererMixin",
 		"ContainerScreenAccessor",
-		"SlotClickMixin"
+		"SlotClickMixin",
+		"SlotWidgetMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
