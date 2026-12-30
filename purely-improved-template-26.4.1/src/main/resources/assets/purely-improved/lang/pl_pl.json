@@ -34,5 +34,9 @@
 	"purely-improved.config.attackThroughPlants": "Atakowanie przez rośliny",
 	"purely-improved.nametag.title": "Nazwa",
 	"purely-improved.nametag.done": "Done",
-	"purely-improved.nametag.cancel": "Cancel"
+	"purely-improved.nametag.cancel": "Cancel",
+	"purely-improved.config.world": "Świat",
+	"purely-improved.config.doubleDoors": "Podwójne drzwi i klapy",
+	"purely-improved.config.cactusKeepsItems": "Kaktus nie niszczy przedmiotów",
+	"purely-improved.config.thornProtection": "Zbroja chroni przed kolcami"
 }

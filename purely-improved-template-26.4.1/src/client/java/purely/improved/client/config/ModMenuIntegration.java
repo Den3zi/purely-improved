@@ -71,6 +71,13 @@ public class ModMenuIntegration implements ModMenuApi {
 		mobs.setExpanded(false);
 		category.addEntry(mobs.build());
 
+		SubCategoryBuilder blocks = entries.startSubCategory(Component.translatable("purely-improved.config.world"));
+		add(blocks, entries, "doubleDoors", config.doubleDoors, value -> config.doubleDoors = value);
+		add(blocks, entries, "cactusKeepsItems", config.cactusKeepsItems, value -> config.cactusKeepsItems = value);
+		add(blocks, entries, "thornProtection", config.thornProtection, value -> config.thornProtection = value);
+		blocks.setExpanded(false);
+		category.addEntry(blocks.build());
+
 		return builder.build();
 	}
 

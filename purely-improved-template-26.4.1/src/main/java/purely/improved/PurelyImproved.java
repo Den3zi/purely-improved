@@ -10,6 +10,7 @@ import purely.improved.sleep.SafeSleep;
 import purely.improved.sleep.SleepCooking;
 import purely.improved.sleep.StrawBeds;
 import purely.improved.sort.Sorting;
+import purely.improved.world.ThornProtection;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,6 +36,7 @@ public class PurelyImproved implements ModInitializer {
 		StrawBeds.register();
 		SleepCooking.register();
 		NameTags.register();
+		ThornProtection.register();
 	}
 
 	public static Identifier id(String path) {
