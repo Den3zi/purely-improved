@@ -6,6 +6,7 @@ import net.minecraft.resources.Identifier;
 import purely.improved.config.ModConfig;
 import purely.improved.grave.GraveContent;
 import purely.improved.sleep.SafeSleep;
+import purely.improved.sleep.SleepCooking;
 import purely.improved.sleep.StrawBeds;
 import purely.improved.sort.Sorting;
 
@@ -31,6 +32,7 @@ public class PurelyImproved implements ModInitializer {
 		Sorting.register();
 		SafeSleep.register();
 		StrawBeds.register();
+		SleepCooking.register();
 	}
 
 	public static Identifier id(String path) {

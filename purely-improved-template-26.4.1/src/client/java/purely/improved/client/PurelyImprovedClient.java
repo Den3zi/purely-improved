@@ -7,6 +7,8 @@ import purely.improved.client.inventory.FlyingItems;
 import purely.improved.client.inventory.ScrollTransfer;
 import purely.improved.client.inventory.SortButtons;
 import purely.improved.client.light.DynamicLights;
+import purely.improved.client.blur.ScreenBlur;
+import purely.improved.client.zoom.SpyglassZoom;
 
 public class PurelyImprovedClient implements ClientModInitializer {
 	@Override
@@ -16,5 +18,7 @@ public class PurelyImprovedClient implements ClientModInitializer {
 		ScrollTransfer.register();
 		FlyingItems.register();
 		SortButtons.register();
+		SpyglassZoom.register();
+		ScreenBlur.register();
 	}
 }

@@ -24,5 +24,9 @@
 	"purely-improved.sort.merge": "Merge stacks and fill bundles",
 	"purely-improved.sort.type": "Sort by type",
 	"purely-improved.sort.deposit": "Deposit items the container already holds",
-	"purely-improved.sort.takeAll": "Take all"
+	"purely-improved.sort.takeAll": "Take all",
+	"purely-improved.config.view": "View",
+	"purely-improved.config.spyglassZoom": "Spyglass zoom steps",
+	"purely-improved.config.screenBlur": "Blur behind inventories",
+	"purely-improved.config.sleepCooking": "Cooking continues during sleep"
 }

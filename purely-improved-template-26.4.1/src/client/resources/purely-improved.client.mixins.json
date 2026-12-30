@@ -8,7 +8,10 @@
 		"ContainerScreenAccessor",
 		"SlotClickMixin",
 		"SlotWidgetMixin",
-		"CreativeTabAccessor"
+		"CreativeTabAccessor",
+		"SpyglassPlayerMixin",
+		"SpyglassCameraMixin",
+		"SpyglassTurnMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

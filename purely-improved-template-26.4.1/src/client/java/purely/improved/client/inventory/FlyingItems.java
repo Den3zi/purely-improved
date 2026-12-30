@@ -35,46 +35,47 @@ public final class FlyingItems {
 		});
 	}
 
-	// For moves done by the server: remember the slots and animate once the answer arrives.
+	// For moves done by the server: remember the slots and animate when the answer arrives.
 	private static List<ItemStack> watched;
+	private static List<Slot> watchedSlots;
 	private static long watchedSince;
 
 	public static void watch(AbstractContainerScreen<?> screen) {
-		watched = screen.getMenu().slots.stream().map(slot -> slot.getItem().copy()).toList();
+		watchedSlots = List.copyOf(screen.getMenu().slots);
+		watched = new ArrayList<>(watchedSlots.stream().map(slot -> slot.getItem().copy()).toList());
 		watchedSince = System.nanoTime();
 	}
 
-	private static void checkWatched(AbstractContainerScreen<?> screen) {
+	private static boolean gained(ItemStack old, ItemStack now) {
+		return !now.isEmpty() && (old.isEmpty() || now.getCount() > old.getCount());
+	}
+
+	/** Called before a slot is drawn, so a new item is never shown ahead of its flight. */
+	private static void checkWatched() {
 		if (watched == null) return;
 
-		List<Slot> slots = screen.getMenu().slots;
-
-		if (watched.size() != slots.size() || System.nanoTime() - watchedSince > 2_000_000_000L) {
+		if (System.nanoTime() - watchedSince > 500_000_000L) {
 			watched = null;
 			return;
 		}
 
-		boolean changed = false;
-
-		for (int i = 0; i < slots.size(); i++) {
+		for (int i = 0; i < watchedSlots.size(); i++) {
 			ItemStack old = watched.get(i);
-			ItemStack now = slots.get(i).getItem();
+			ItemStack now = watchedSlots.get(i).getItem();
 
-			if (now.isEmpty() || !old.isEmpty() && now.getCount() <= old.getCount()) continue;
+			if (!gained(old, now)) continue;
 
 			// This slot gained items: fly them from a slot that lost the same item.
-			for (int j = 0; j < slots.size(); j++) {
+			for (int j = 0; j < watchedSlots.size(); j++) {
 				ItemStack source = watched.get(j);
 
-				if (ItemStack.isSameItemSameComponents(source, now) && slots.get(j).getItem().getCount() < source.getCount()) {
-					fly(now, slots.get(j), slots.get(i), old);
-					changed = true;
+				if (ItemStack.isSameItemSameComponents(source, now) && watchedSlots.get(j).getItem().getCount() < source.getCount()) {
+					fly(now, watchedSlots.get(j), watchedSlots.get(i), old);
+					watched.set(i, now.copy());
 					break;
 				}
 			}
 		}
-
-		if (changed) watched = null;
 	}
 
 	public static void beforeClick(AbstractContainerScreen<?> screen, ContainerInput input) {
@@ -112,6 +113,17 @@ public final class FlyingItems {
 
 	/** While something flies into a slot, the slot still shows what it held before. */
 	public static ItemStack displayed(Slot slot, ItemStack actual) {
+		checkWatched();
+
+		// Still waiting for the rest of the server's answer: keep new items hidden.
+		if (watched != null) {
+			int index = watchedSlots.indexOf(slot);
+
+			if (index >= 0 && gained(watched.get(index), actual)) {
+				return watched.get(index);
+			}
+		}
+
 		long now = System.nanoTime();
 
 		for (Flight flight : FLIGHTS) {
@@ -131,7 +143,6 @@ public final class FlyingItems {
 	}
 
 	private static void draw(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics) {
-		checkWatched(screen);
 		long now = System.nanoTime();
 		FLIGHTS.removeIf(flight -> now - flight.start > DURATION);
 		ContainerScreenAccessor accessor = (ContainerScreenAccessor) screen;

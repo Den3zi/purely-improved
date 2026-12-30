@@ -24,5 +24,9 @@
 	"purely-improved.sort.merge": "Połącz stosy i uzupełnij bundle",
 	"purely-improved.sort.type": "Sortuj według typu",
 	"purely-improved.sort.deposit": "Włóż to, co już jest w pojemniku",
-	"purely-improved.sort.takeAll": "Zabierz wszystko"
+	"purely-improved.sort.takeAll": "Zabierz wszystko",
+	"purely-improved.config.view": "Widok",
+	"purely-improved.config.spyglassZoom": "Przybliżanie lunetą",
+	"purely-improved.config.screenBlur": "Rozmycie w ekwipunku i skrzyniach",
+	"purely-improved.config.sleepCooking": "Piece pracują podczas snu"
 }
