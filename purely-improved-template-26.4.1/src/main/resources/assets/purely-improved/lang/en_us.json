@@ -56,5 +56,12 @@
 	"item.purely-improved.ash": "Ash",
 	"purely-improved.config.colouredFire": "Coloured fire and smoke",
 	"purely-improved.config.campfireKeepsFood": "Campfires keep food",
-	"purely-improved.config.leafPiles": "Falling leaf piles"
+	"purely-improved.config.leafPiles": "Falling leaf piles",
+	"purely-improved.config.riding": "Riding",
+	"purely-improved.config.betterHorses": "Better horses",
+	"purely-improved.config.boatJump": "Boat hop",
+	"purely-improved.config.boatBanner": "Banner on boats",
+	"purely-improved.horse.follow": "Your horse follows you",
+	"purely-improved.horse.roam": "Your horse roams nearby",
+	"purely-improved.horse.wait": "Your horse waits"
 }

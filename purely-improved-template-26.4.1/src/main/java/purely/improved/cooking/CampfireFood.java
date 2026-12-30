@@ -21,8 +21,8 @@ import purely.improved.config.ModConfig;
  * The moment it was ready is stored on the item itself, so it is saved with the world.
  */
 public final class CampfireFood {
-	/** Ticks until ready food burns. 600 = 30 seconds for testing, 6000 = 5 minutes. */
-	private static final long BURN_TICKS = 600;
+	/** Ticks until ready food burns: 6000 = 5 minutes. */
+	private static final long BURN_TICKS = 6000;
 	private static final String KEY = "purely_improved_ready";
 
 	private CampfireFood() {

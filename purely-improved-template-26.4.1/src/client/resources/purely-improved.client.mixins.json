@@ -16,7 +16,8 @@
 		"FireRenderStateMixin",
 		"FireExtractMixin",
 		"FlameRendererMixin",
-		"FireOverlayMixin"
+		"FireOverlayMixin",
+		"HorseSeeThroughMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

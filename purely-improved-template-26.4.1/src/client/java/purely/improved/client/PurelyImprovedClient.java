@@ -10,6 +10,8 @@ import purely.improved.client.light.DynamicLights;
 import purely.improved.client.blur.ScreenBlur;
 import purely.improved.client.fire.FireParticles;
 import purely.improved.client.leaves.LeafPileColours;
+import purely.improved.client.mount.BoatJump;
+import purely.improved.client.mount.HorseSwim;
 import purely.improved.client.combat.AttackThroughPlants;
 import purely.improved.client.nametag.NameTagScreen;
 import purely.improved.client.zoom.SpyglassZoom;
@@ -28,5 +30,7 @@ public class PurelyImprovedClient implements ClientModInitializer {
 		AttackThroughPlants.register();
 		FireParticles.register();
 		LeafPileColours.register();
+		BoatJump.register();
+		HorseSwim.register();
 	}
 }

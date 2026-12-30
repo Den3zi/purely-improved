@@ -81,6 +81,13 @@ public class ModMenuIntegration implements ModMenuApi {
 		blocks.setExpanded(false);
 		category.addEntry(blocks.build());
 
+		SubCategoryBuilder riding = entries.startSubCategory(Component.translatable("purely-improved.config.riding"));
+		add(riding, entries, "betterHorses", config.betterHorses, value -> config.betterHorses = value);
+		add(riding, entries, "boatJump", config.boatJump, value -> config.boatJump = value);
+		add(riding, entries, "boatBanner", config.boatBanner, value -> config.boatBanner = value);
+		riding.setExpanded(false);
+		category.addEntry(riding.build());
+
 		return builder.build();
 	}
 

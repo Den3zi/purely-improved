@@ -9,7 +9,10 @@
 		"TrapDoorSyncMixin",
 		"CactusItemMixin",
 		"CampfireMixin",
-		"LeavesFallMixin"
+		"LeavesFallMixin",
+		"HorseLeavesMixin",
+		"BoatBannerRotationMixin",
+		"BannerHolderMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

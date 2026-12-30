@@ -56,5 +56,12 @@
 	"item.purely-improved.ash": "Popiół",
 	"purely-improved.config.colouredFire": "Kolorowy ogień i dym",
 	"purely-improved.config.campfireKeepsFood": "Ognisko trzyma jedzenie",
-	"purely-improved.config.leafPiles": "Spadające liście"
+	"purely-improved.config.leafPiles": "Spadające liście",
+	"purely-improved.config.riding": "Jazda",
+	"purely-improved.config.betterHorses": "Ulepszone konie",
+	"purely-improved.config.boatJump": "Skok łódką",
+	"purely-improved.config.boatBanner": "Banner na łódce",
+	"purely-improved.horse.follow": "Koń podąża za Tobą",
+	"purely-improved.horse.roam": "Koń zwiedza okolicę",
+	"purely-improved.horse.wait": "Koń czeka"
 }
