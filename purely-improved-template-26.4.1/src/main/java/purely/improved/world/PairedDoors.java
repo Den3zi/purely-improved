@@ -14,7 +14,7 @@ import java.util.Set;
 
 /** Opens and closes double doors and groups of touching trapdoors together. */
 public final class PairedDoors {
-	private static final int MAX_TRAPDOORS = 6;
+	private static final int MAX_TRAPDOORS = 8;
 
 	private PairedDoors() {
 	}
