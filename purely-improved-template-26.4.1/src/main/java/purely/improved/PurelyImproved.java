@@ -5,6 +5,9 @@ import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 import purely.improved.config.ModConfig;
 import purely.improved.grave.GraveContent;
+import purely.improved.sleep.SafeSleep;
+import purely.improved.sleep.StrawBeds;
+import purely.improved.sort.Sorting;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,6 +28,9 @@ public class PurelyImproved implements ModInitializer {
 
 		ModConfig.load();
 		GraveContent.register();
+		Sorting.register();
+		SafeSleep.register();
+		StrawBeds.register();
 	}
 
 	public static Identifier id(String path) {

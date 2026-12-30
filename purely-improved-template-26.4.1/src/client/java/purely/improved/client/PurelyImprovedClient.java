@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import purely.improved.client.grave.GraveLabel;
 import purely.improved.client.inventory.FlyingItems;
 import purely.improved.client.inventory.ScrollTransfer;
+import purely.improved.client.inventory.SortButtons;
 import purely.improved.client.light.DynamicLights;
 
 public class PurelyImprovedClient implements ClientModInitializer {
@@ -14,5 +15,6 @@ public class PurelyImprovedClient implements ClientModInitializer {
 		GraveLabel.register();
 		ScrollTransfer.register();
 		FlyingItems.register();
+		SortButtons.register();
 	}
 }

@@ -47,6 +47,17 @@ public class ModMenuIntegration implements ModMenuApi {
 		inventory.setExpanded(false);
 		category.addEntry(inventory.build());
 
+		SubCategoryBuilder sorting = entries.startSubCategory(Component.translatable("purely-improved.config.sortingSection"));
+		add(sorting, entries, "sorting", config.sorting, value -> config.sorting = value);
+		sorting.setExpanded(false);
+		category.addEntry(sorting.build());
+
+		SubCategoryBuilder sleeping = entries.startSubCategory(Component.translatable("purely-improved.config.sleeping"));
+		add(sleeping, entries, "safeSleep", config.safeSleep, value -> config.safeSleep = value);
+		add(sleeping, entries, "reusableStrawBed", config.reusableStrawBed, value -> config.reusableStrawBed = value);
+		sleeping.setExpanded(false);
+		category.addEntry(sleeping.build());
+
 		return builder.build();
 	}
 

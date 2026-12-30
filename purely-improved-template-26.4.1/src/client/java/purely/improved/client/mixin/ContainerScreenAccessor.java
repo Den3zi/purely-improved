@@ -24,6 +24,9 @@ public interface ContainerScreenAccessor {
 	@Accessor("leftPos")
 	int purelyImproved$getLeftPos();
 
+	@Accessor("imageWidth")
+	int purelyImproved$getImageWidth();
+
 	@Accessor("topPos")
 	int purelyImproved$getTopPos();
 }

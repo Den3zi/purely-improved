@@ -14,5 +14,13 @@
 	"purely-improved.grave.label": "Grave of %s",
 	"purely-improved.config.inventory": "Inventory",
 	"purely-improved.config.scrollTransfer": "Scroll to move items",
-	"purely-improved.config.flyingItems": "Flying items"
+	"purely-improved.config.flyingItems": "Flying items",
+	"purely-improved.config.sortingSection": "Sorting",
+	"purely-improved.config.sorting": "Sorting buttons",
+	"purely-improved.config.sleeping": "Sleeping",
+	"purely-improved.config.safeSleep": "Sleep near monsters that can't reach you",
+	"purely-improved.config.reusableStrawBed": "Straw bed stays after sleeping",
+	"purely-improved.sort.name": "Sort A to Z",
+	"purely-improved.sort.merge": "Merge stacks and fill bundles",
+	"purely-improved.sort.type": "Sort by type"
 }

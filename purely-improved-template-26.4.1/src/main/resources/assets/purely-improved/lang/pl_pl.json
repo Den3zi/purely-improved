@@ -14,5 +14,13 @@
 	"purely-improved.grave.label": "Grób gracza %s",
 	"purely-improved.config.inventory": "Ekwipunek",
 	"purely-improved.config.scrollTransfer": "Przenoszenie scrollem",
-	"purely-improved.config.flyingItems": "Lecące przedmioty"
+	"purely-improved.config.flyingItems": "Lecące przedmioty",
+	"purely-improved.config.sortingSection": "Sortowanie",
+	"purely-improved.config.sorting": "Przyciski sortowania",
+	"purely-improved.config.sleeping": "Spanie",
+	"purely-improved.config.safeSleep": "Spanie przy odciętych potworach",
+	"purely-improved.config.reusableStrawBed": "Słomiane łóżko zostaje po spaniu",
+	"purely-improved.sort.name": "Sortuj od A do Z",
+	"purely-improved.sort.merge": "Połącz stosy i uzupełnij bundle",
+	"purely-improved.sort.type": "Sortuj według typu"
 }
