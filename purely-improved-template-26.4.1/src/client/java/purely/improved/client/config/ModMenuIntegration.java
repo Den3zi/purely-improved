@@ -75,6 +75,9 @@ public class ModMenuIntegration implements ModMenuApi {
 		add(blocks, entries, "doubleDoors", config.doubleDoors, value -> config.doubleDoors = value);
 		add(blocks, entries, "cactusKeepsItems", config.cactusKeepsItems, value -> config.cactusKeepsItems = value);
 		add(blocks, entries, "thornProtection", config.thornProtection, value -> config.thornProtection = value);
+		add(blocks, entries, "colouredFire", config.colouredFire, value -> config.colouredFire = value);
+		add(blocks, entries, "campfireKeepsFood", config.campfireKeepsFood, value -> config.campfireKeepsFood = value);
+		add(blocks, entries, "leafPiles", config.leafPiles, value -> config.leafPiles = value);
 		blocks.setExpanded(false);
 		category.addEntry(blocks.build());
 

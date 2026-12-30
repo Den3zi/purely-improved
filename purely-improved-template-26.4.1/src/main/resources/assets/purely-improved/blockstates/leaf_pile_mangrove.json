@@ -1,0 +1,13 @@
+{
+	"variants": {
+		"type=bottom": {
+			"model": "purely-improved:block/leaf_pile_mangrove"
+		},
+		"type=top": {
+			"model": "purely-improved:block/leaf_pile_mangrove_top"
+		},
+		"type=double": {
+			"model": "purely-improved:block/leaf_pile_mangrove_double"
+		}
+	}
+}

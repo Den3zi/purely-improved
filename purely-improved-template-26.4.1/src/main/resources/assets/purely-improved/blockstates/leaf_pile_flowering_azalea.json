@@ -1,0 +1,13 @@
+{
+	"variants": {
+		"type=bottom": {
+			"model": "purely-improved:block/leaf_pile_flowering_azalea"
+		},
+		"type=top": {
+			"model": "purely-improved:block/leaf_pile_flowering_azalea_top"
+		},
+		"type=double": {
+			"model": "purely-improved:block/leaf_pile_flowering_azalea_double"
+		}
+	}
+}

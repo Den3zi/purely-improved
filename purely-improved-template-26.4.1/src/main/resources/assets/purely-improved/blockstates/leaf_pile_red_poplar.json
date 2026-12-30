@@ -1,0 +1,13 @@
+{
+	"variants": {
+		"type=bottom": {
+			"model": "purely-improved:block/leaf_pile_red_poplar"
+		},
+		"type=top": {
+			"model": "purely-improved:block/leaf_pile_red_poplar_top"
+		},
+		"type=double": {
+			"model": "purely-improved:block/leaf_pile_red_poplar_double"
+		}
+	}
+}

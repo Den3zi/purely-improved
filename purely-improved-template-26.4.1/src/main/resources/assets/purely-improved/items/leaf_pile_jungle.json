@@ -1,0 +1,12 @@
+{
+	"model": {
+		"type": "minecraft:model",
+		"model": "purely-improved:block/leaf_pile_jungle",
+		"tints": [
+			{
+				"type": "minecraft:constant",
+				"value": -12012264
+			}
+		]
+	}
+}

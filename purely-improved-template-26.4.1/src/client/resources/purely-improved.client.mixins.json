@@ -12,7 +12,11 @@
 		"SpyglassPlayerMixin",
 		"SpyglassCameraMixin",
 		"SpyglassTurnMixin",
-		"SpyglassModifierMixin"
+		"SpyglassModifierMixin",
+		"FireRenderStateMixin",
+		"FireExtractMixin",
+		"FlameRendererMixin",
+		"FireOverlayMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -19,6 +19,9 @@ public class ModConfig {
 	public boolean droppedItems = true;
 	public boolean burningEntities = true;
 	public boolean graves = true;
+	public boolean colouredFire = true;
+	public boolean campfireKeepsFood = true;
+	public boolean leafPiles = true;
 	public boolean doubleDoors = true;
 	public boolean cactusKeepsItems = true;
 	public boolean thornProtection = true;

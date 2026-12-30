@@ -1,0 +1,13 @@
+{
+	"variants": {
+		"type=bottom": {
+			"model": "purely-improved:block/leaf_pile_pale_oak"
+		},
+		"type=top": {
+			"model": "purely-improved:block/leaf_pile_pale_oak_top"
+		},
+		"type=double": {
+			"model": "purely-improved:block/leaf_pile_pale_oak_double"
+		}
+	}
+}

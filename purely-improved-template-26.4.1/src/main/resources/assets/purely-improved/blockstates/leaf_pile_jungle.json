@@ -1,0 +1,13 @@
+{
+	"variants": {
+		"type=bottom": {
+			"model": "purely-improved:block/leaf_pile_jungle"
+		},
+		"type=top": {
+			"model": "purely-improved:block/leaf_pile_jungle_top"
+		},
+		"type=double": {
+			"model": "purely-improved:block/leaf_pile_jungle_double"
+		}
+	}
+}

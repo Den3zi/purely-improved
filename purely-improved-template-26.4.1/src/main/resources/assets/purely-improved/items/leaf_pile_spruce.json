@@ -1,0 +1,12 @@
+{
+	"model": {
+		"type": "minecraft:model",
+		"model": "purely-improved:block/leaf_pile_spruce",
+		"tints": [
+			{
+				"type": "minecraft:constant",
+				"value": -10380959
+			}
+		]
+	}
+}

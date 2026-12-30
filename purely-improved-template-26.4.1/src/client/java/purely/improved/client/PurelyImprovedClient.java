@@ -8,6 +8,8 @@ import purely.improved.client.inventory.ScrollTransfer;
 import purely.improved.client.inventory.SortButtons;
 import purely.improved.client.light.DynamicLights;
 import purely.improved.client.blur.ScreenBlur;
+import purely.improved.client.fire.FireParticles;
+import purely.improved.client.leaves.LeafPileColours;
 import purely.improved.client.combat.AttackThroughPlants;
 import purely.improved.client.nametag.NameTagScreen;
 import purely.improved.client.zoom.SpyglassZoom;
@@ -24,5 +26,7 @@ public class PurelyImprovedClient implements ClientModInitializer {
 		ScreenBlur.register();
 		NameTagScreen.register();
 		AttackThroughPlants.register();
+		FireParticles.register();
+		LeafPileColours.register();
 	}
 }

@@ -1,0 +1,13 @@
+{
+	"variants": {
+		"type=bottom": {
+			"model": "purely-improved:block/leaf_pile_birch"
+		},
+		"type=top": {
+			"model": "purely-improved:block/leaf_pile_birch_top"
+		},
+		"type=double": {
+			"model": "purely-improved:block/leaf_pile_birch_double"
+		}
+	}
+}

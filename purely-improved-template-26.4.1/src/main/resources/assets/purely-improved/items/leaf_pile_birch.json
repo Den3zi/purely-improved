@@ -1,0 +1,12 @@
+{
+	"model": {
+		"type": "minecraft:model",
+		"model": "purely-improved:block/leaf_pile_birch",
+		"tints": [
+			{
+				"type": "minecraft:constant",
+				"value": -8345771
+			}
+		]
+	}
+}

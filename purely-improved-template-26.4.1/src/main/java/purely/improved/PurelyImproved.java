@@ -10,6 +10,10 @@ import purely.improved.sleep.SafeSleep;
 import purely.improved.sleep.SleepCooking;
 import purely.improved.sleep.StrawBeds;
 import purely.improved.sort.Sorting;
+import purely.improved.cooking.CampfireFood;
+import purely.improved.cooking.ModItems;
+import purely.improved.fire.FireTypes;
+import purely.improved.leaves.LeafPiles;
 import purely.improved.world.ThornProtection;
 
 import org.slf4j.Logger;
@@ -37,6 +41,10 @@ public class PurelyImproved implements ModInitializer {
 		SleepCooking.register();
 		NameTags.register();
 		ThornProtection.register();
+		ModItems.register();
+		CampfireFood.register();
+		LeafPiles.register();
+		FireTypes.init();
 	}
 
 	public static Identifier id(String path) {
