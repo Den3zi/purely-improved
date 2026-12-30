@@ -9,6 +9,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.DispenserMenu;
+import net.minecraft.world.inventory.HopperMenu;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.ShulkerBoxMenu;
 import net.minecraft.world.inventory.Slot;
@@ -33,7 +35,8 @@ public final class Sorting {
 
 	/** Container slots, or the three main rows of the player. Hotbar, armor and off hand are never touched. */
 	public static List<Slot> slots(AbstractContainerMenu menu, boolean container) {
-		boolean isContainer = menu instanceof ChestMenu || menu instanceof ShulkerBoxMenu;
+		boolean isContainer = menu instanceof ChestMenu || menu instanceof ShulkerBoxMenu
+				|| menu instanceof HopperMenu || menu instanceof DispenserMenu;
 
 		if (container ? !isContainer : !(isContainer || menu instanceof InventoryMenu)) {
 			return List.of();
@@ -62,11 +65,17 @@ public final class Sorting {
 			return;
 		}
 
+		if (payload.action() == SortPayload.TRANSFER) {
+			transfer(player, menu, payload.container());
+			menu.broadcastChanges();
+			return;
+		}
+
 		List<ItemStack> stacks = new ArrayList<>();
 		slots.forEach(slot -> stacks.add(slot.getItem().copy()));
 		merge(stacks);
 
-		if (payload.mergeOnly()) {
+		if (payload.action() == SortPayload.MERGE) {
 			fillBundles(stacks);
 		} else {
 			List<Identifier> ranking = payload.ranking();
@@ -82,6 +91,50 @@ public final class Sorting {
 		}
 
 		menu.broadcastChanges();
+	}
+
+	/**
+	 * takeAll moves the whole container into the inventory, hotbar included.
+	 * Otherwise the three main rows deposit the items the container already holds.
+	 */
+	private static void transfer(ServerPlayer player, AbstractContainerMenu menu, boolean takeAll) {
+		List<Slot> container = slots(menu, true);
+
+		if (container.isEmpty()) return;
+
+		List<Slot> from = takeAll ? container : slots(menu, false);
+		List<Slot> to = takeAll ? menu.slots.stream()
+				.filter(slot -> slot.container instanceof Inventory && slot.getContainerSlot() < 36).toList() : container;
+		// Remembered before moving, so it does not matter in which order the stacks go.
+		List<ItemStack> held = container.stream().map(slot -> slot.getItem().copy()).filter(stack -> !stack.isEmpty()).toList();
+
+		for (Slot source : from) {
+			ItemStack stack = source.getItem().copy();
+
+			if (stack.isEmpty() || !source.mayPickup(player)
+					|| !takeAll && held.stream().noneMatch(item -> ItemStack.isSameItemSameComponents(item, stack))) {
+				continue;
+			}
+
+			// First top up matching stacks, then use empty slots. What does not fit stays.
+			for (int pass = 0; pass < 2; pass++) {
+				for (Slot target : to) {
+					if (stack.isEmpty() || !target.mayPlace(stack)) continue;
+
+					ItemStack there = target.getItem();
+
+					if (pass == 0 && !there.isEmpty() && ItemStack.isSameItemSameComponents(there, stack)) {
+						int moved = Math.max(0, Math.min(stack.getCount(), target.getMaxStackSize(stack) - there.getCount()));
+						target.set(there.copyWithCount(there.getCount() + moved));
+						stack.shrink(moved);
+					} else if (pass == 1 && there.isEmpty()) {
+						target.set(stack.split(target.getMaxStackSize(stack)));
+					}
+				}
+			}
+
+			source.set(stack);
+		}
 	}
 
 	private static void merge(List<ItemStack> stacks) {

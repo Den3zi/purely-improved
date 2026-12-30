@@ -29,9 +29,52 @@ public final class FlyingItems {
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
 			if (screen instanceof AbstractContainerScreen<?> container) {
 				FLIGHTS.clear();
+				watched = null;
 				ScreenEvents.afterExtract(screen).register((current, graphics) -> draw(container, graphics));
 			}
 		});
+	}
+
+	// For moves done by the server: remember the slots and animate once the answer arrives.
+	private static List<ItemStack> watched;
+	private static long watchedSince;
+
+	public static void watch(AbstractContainerScreen<?> screen) {
+		watched = screen.getMenu().slots.stream().map(slot -> slot.getItem().copy()).toList();
+		watchedSince = System.nanoTime();
+	}
+
+	private static void checkWatched(AbstractContainerScreen<?> screen) {
+		if (watched == null) return;
+
+		List<Slot> slots = screen.getMenu().slots;
+
+		if (watched.size() != slots.size() || System.nanoTime() - watchedSince > 2_000_000_000L) {
+			watched = null;
+			return;
+		}
+
+		boolean changed = false;
+
+		for (int i = 0; i < slots.size(); i++) {
+			ItemStack old = watched.get(i);
+			ItemStack now = slots.get(i).getItem();
+
+			if (now.isEmpty() || !old.isEmpty() && now.getCount() <= old.getCount()) continue;
+
+			// This slot gained items: fly them from a slot that lost the same item.
+			for (int j = 0; j < slots.size(); j++) {
+				ItemStack source = watched.get(j);
+
+				if (ItemStack.isSameItemSameComponents(source, now) && slots.get(j).getItem().getCount() < source.getCount()) {
+					fly(now, slots.get(j), slots.get(i), old);
+					changed = true;
+					break;
+				}
+			}
+		}
+
+		if (changed) watched = null;
 	}
 
 	public static void beforeClick(AbstractContainerScreen<?> screen, ContainerInput input) {
@@ -88,6 +131,7 @@ public final class FlyingItems {
 	}
 
 	private static void draw(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics) {
+		checkWatched(screen);
 		long now = System.nanoTime();
 		FLIGHTS.removeIf(flight -> now - flight.start > DURATION);
 		ContainerScreenAccessor accessor = (ContainerScreenAccessor) screen;

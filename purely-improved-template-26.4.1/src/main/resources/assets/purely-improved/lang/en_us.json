@@ -22,5 +22,7 @@
 	"purely-improved.config.reusableStrawBed": "Straw bed stays after sleeping",
 	"purely-improved.sort.name": "Sort A to Z",
 	"purely-improved.sort.merge": "Merge stacks and fill bundles",
-	"purely-improved.sort.type": "Sort by type"
+	"purely-improved.sort.type": "Sort by type",
+	"purely-improved.sort.deposit": "Deposit items the container already holds",
+	"purely-improved.sort.takeAll": "Take all"
 }

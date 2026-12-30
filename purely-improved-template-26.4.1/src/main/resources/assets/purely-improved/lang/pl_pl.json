@@ -22,5 +22,7 @@
 	"purely-improved.config.reusableStrawBed": "Słomiane łóżko zostaje po spaniu",
 	"purely-improved.sort.name": "Sortuj od A do Z",
 	"purely-improved.sort.merge": "Połącz stosy i uzupełnij bundle",
-	"purely-improved.sort.type": "Sortuj według typu"
+	"purely-improved.sort.type": "Sortuj według typu",
+	"purely-improved.sort.deposit": "Włóż to, co już jest w pojemniku",
+	"purely-improved.sort.takeAll": "Zabierz wszystko"
 }

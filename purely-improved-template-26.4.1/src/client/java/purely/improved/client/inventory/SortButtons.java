@@ -31,12 +31,10 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
-/** Three small buttons: A-Z, merge stacks, sort by type. */
+/** Small buttons: A-Z, merge stacks, sort by type, and deposit or take all with an open container. */
 public final class SortButtons {
 	private static final int SIZE = 11;
-	private static final String[] LABELS = {"A", "+", "T"};
-	private static final String[] TOOLTIPS = {"name", "merge", "type"};
-
+	
 	private SortButtons() {
 	}
 
@@ -51,15 +49,38 @@ public final class SortButtons {
 
 				if (Sorting.slots(menu(containerScreen), container).isEmpty()) continue;
 
-				for (int i = 0; i < 3; i++) {
+				// The fourth button needs an open container on the other side.
+				boolean transfer = !Sorting.slots(menu(containerScreen), true).isEmpty();
+				List<String> labels = new ArrayList<>(List.of("A", "+", "T"));
+				List<String> tooltips = new ArrayList<>(List.of("name", "merge", "type"));
+
+				if (transfer) {
+					labels.add(container ? "↓" : "↑");
+					tooltips.add(container ? "takeAll" : "deposit");
+				}
+
+				for (int i = 0; i < labels.size(); i++) {
 					int mode = i;
-					Button button = Button.builder(Component.literal(LABELS[i]), pressed -> press(containerScreen, container, mode))
+					Button button = Button.builder(Component.empty(), pressed -> press(containerScreen, container, mode))
 							.bounds(0, 0, SIZE, SIZE)
-							.tooltip(Tooltip.create(Component.translatable("purely-improved.sort." + TOOLTIPS[i])))
+							.tooltip(Tooltip.create(Component.translatable("purely-improved.sort." + tooltips.get(i))))
 							.build();
 					buttons.add(button);
 					Screens.getWidgets(screen).add(button);
 				}
+
+				// The letters are drawn here: the button's own text does not fit such a small button.
+				ScreenEvents.afterExtract(screen).register((current, graphics) -> {
+					for (int i = 0; i < buttons.size(); i++) {
+						Button button = buttons.get(i);
+						if (!isShown(containerScreen)) return;
+
+						var font = Minecraft.getInstance().font;
+						// The width includes one empty pixel after the glyph; a letter is 7 pixels high.
+						int x = button.getX() + (SIZE - (font.width(labels.get(i)) - 1)) / 2;
+						graphics.text(font, labels.get(i), x, button.getY() + 2, 0xFFFFFFFF);
+					}
+				});
 
 				place(containerScreen, container, buttons);
 				// The recipe book moves the window and creative tabs change, so keep following.
@@ -74,15 +95,20 @@ public final class SortButtons {
 				? Minecraft.getInstance().player.inventoryMenu : screen.getMenu();
 	}
 
+	private static boolean isShown(AbstractContainerScreen<?> screen) {
+		return !(screen instanceof CreativeModeInventoryScreen)
+				|| CreativeTabAccessor.purelyImproved$getSelectedTab().getType() == CreativeModeTab.Type.INVENTORY;
+	}
+
 	private static void place(AbstractContainerScreen<?> screen, boolean container, List<Button> buttons) {
 		ContainerScreenAccessor accessor = (ContainerScreenAccessor) screen;
 		boolean creative = screen instanceof CreativeModeInventoryScreen;
-		boolean visible = !creative || CreativeTabAccessor.purelyImproved$getSelectedTab().getType() == CreativeModeTab.Type.INVENTORY;
+		boolean visible = isShown(screen);
 
 		// Just above the slots they belong to, at the right edge of the window.
 		int top = creative ? 54 : Sorting.slots(screen.getMenu(), container).stream().mapToInt(slot -> slot.y).min().orElse(18);
-		int x = accessor.purelyImproved$getLeftPos() + accessor.purelyImproved$getImageWidth() - 7 - 3 * (SIZE + 1);
-		int y = accessor.purelyImproved$getTopPos() + top - SIZE - 1;
+		int x = accessor.purelyImproved$getLeftPos() + accessor.purelyImproved$getImageWidth() - 7 - buttons.size() * (SIZE + 1);
+		int y = accessor.purelyImproved$getTopPos() + top - SIZE - (creative ? 5 : 2);
 
 		for (int i = 0; i < buttons.size(); i++) {
 			Button button = buttons.get(i);
@@ -97,7 +123,7 @@ public final class SortButtons {
 		List<ItemStack> stacks = Sorting.slots(menu, container).stream().map(Slot::getItem).filter(stack -> !stack.isEmpty()).toList();
 		List<Identifier> ranking = new ArrayList<>();
 
-		if (mode != 1) {
+		if (mode == 0 || mode == 2) {
 			String language = Minecraft.getInstance().getLanguageManager().getSelected();
 			Collator collator = Collator.getInstance(Locale.forLanguageTag(language.substring(0, 2)));
 			Comparator<ItemStack> order = Comparator.comparing(stack -> stack.getHoverName().getString(), collator::compare);
@@ -112,7 +138,13 @@ public final class SortButtons {
 					.forEach(ranking::add);
 		}
 
-		ClientPlayNetworking.send(new SortPayload(menu.containerId, container, mode == 1, ranking));
+		int action = mode == 3 ? SortPayload.TRANSFER : mode == 1 ? SortPayload.MERGE : SortPayload.SORT;
+
+		if (action == SortPayload.TRANSFER) {
+			FlyingItems.watch(screen);
+		}
+
+		ClientPlayNetworking.send(new SortPayload(menu.containerId, container, action, ranking));
 	}
 
 	// Tools, weapons, armor, food, blocks, everything else.
