@@ -28,5 +28,11 @@
 	"purely-improved.config.view": "View",
 	"purely-improved.config.spyglassZoom": "Spyglass zoom steps",
 	"purely-improved.config.screenBlur": "Blur behind inventories",
-	"purely-improved.config.sleepCooking": "Cooking continues during sleep"
+	"purely-improved.config.sleepCooking": "Cooking continues during sleep",
+	"purely-improved.config.mobs": "Mobs and combat",
+	"purely-improved.config.nameTags": "New name tag behaviour",
+	"purely-improved.config.attackThroughPlants": "Attack through plants",
+	"purely-improved.nametag.title": "Name",
+	"purely-improved.nametag.done": "Done",
+	"purely-improved.nametag.cancel": "Cancel"
 }

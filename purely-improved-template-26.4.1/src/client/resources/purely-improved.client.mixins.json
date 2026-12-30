@@ -11,7 +11,8 @@
 		"CreativeTabAccessor",
 		"SpyglassPlayerMixin",
 		"SpyglassCameraMixin",
-		"SpyglassTurnMixin"
+		"SpyglassTurnMixin",
+		"SpyglassModifierMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

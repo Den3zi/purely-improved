@@ -65,6 +65,12 @@ public class ModMenuIntegration implements ModMenuApi {
 		view.setExpanded(false);
 		category.addEntry(view.build());
 
+		SubCategoryBuilder mobs = entries.startSubCategory(Component.translatable("purely-improved.config.mobs"));
+		add(mobs, entries, "nameTags", config.nameTags, value -> config.nameTags = value);
+		add(mobs, entries, "attackThroughPlants", config.attackThroughPlants, value -> config.attackThroughPlants = value);
+		mobs.setExpanded(false);
+		category.addEntry(mobs.build());
+
 		return builder.build();
 	}
 

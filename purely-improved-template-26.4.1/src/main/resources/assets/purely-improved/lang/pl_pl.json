@@ -28,5 +28,11 @@
 	"purely-improved.config.view": "Widok",
 	"purely-improved.config.spyglassZoom": "Przybliżanie lunetą",
 	"purely-improved.config.screenBlur": "Rozmycie w ekwipunku i skrzyniach",
-	"purely-improved.config.sleepCooking": "Piece pracują podczas snu"
+	"purely-improved.config.sleepCooking": "Piece pracują podczas snu",
+	"purely-improved.config.mobs": "Moby i walka",
+	"purely-improved.config.nameTags": "Nowe działanie name taga",
+	"purely-improved.config.attackThroughPlants": "Atakowanie przez rośliny",
+	"purely-improved.nametag.title": "Nazwa",
+	"purely-improved.nametag.done": "Done",
+	"purely-improved.nametag.cancel": "Cancel"
 }

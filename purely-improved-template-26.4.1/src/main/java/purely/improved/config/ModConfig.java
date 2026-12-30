@@ -19,6 +19,8 @@ public class ModConfig {
 	public boolean droppedItems = true;
 	public boolean burningEntities = true;
 	public boolean graves = true;
+	public boolean nameTags = true;
+	public boolean attackThroughPlants = true;
 	public boolean spyglassZoom = true;
 	public boolean screenBlur = true;
 	public boolean sleepCooking = true;

@@ -5,6 +5,7 @@ import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 import purely.improved.config.ModConfig;
 import purely.improved.grave.GraveContent;
+import purely.improved.nametag.NameTags;
 import purely.improved.sleep.SafeSleep;
 import purely.improved.sleep.SleepCooking;
 import purely.improved.sleep.StrawBeds;
@@ -33,6 +34,7 @@ public class PurelyImproved implements ModInitializer {
 		SafeSleep.register();
 		StrawBeds.register();
 		SleepCooking.register();
+		NameTags.register();
 	}
 
 	public static Identifier id(String path) {
