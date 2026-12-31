@@ -50,6 +50,9 @@ public final class Horses {
 	private static final class Sprint {
 		int boostUntil;
 		int readyAt;
+		double lastX;
+		double lastZ;
+		int stuckTicks;
 	}
 
 	private static final Map<UUID, Sprint> SPRINTS = new HashMap<>();
@@ -151,6 +154,21 @@ public final class Horses {
 		RIDDEN.put(horse.getUUID(), horse);
 		Sprint sprint = SPRINTS.computeIfAbsent(player.getUUID(), id -> new Sprint());
 		boolean boosting = time < sprint.boostUntil;
+
+		// Running into something ends the boost: the rider pushes forward but the horse stays in place.
+		double dx = horse.getX() - sprint.lastX;
+		double dz = horse.getZ() - sprint.lastZ;
+		sprint.lastX = horse.getX();
+		sprint.lastZ = horse.getZ();
+		boolean stuck = boosting && player.getLastClientInput().forward() && dx * dx + dz * dz < 0.0025;
+		sprint.stuckTicks = stuck ? sprint.stuckTicks + 1 : 0;
+
+		// A few ticks in a row, so one late position update does not count.
+		if (sprint.stuckTicks >= 6) {
+			sprint.boostUntil = time;
+			sprint.readyAt = time + 200;
+			boosting = false;
+		}
 
 		AABB box = horse.getBoundingBox();
 		boolean inLeaves = BlockPos.betweenClosedStream(box)

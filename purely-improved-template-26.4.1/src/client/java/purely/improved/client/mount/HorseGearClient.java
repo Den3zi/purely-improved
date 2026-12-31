@@ -6,6 +6,9 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.resources.Identifier;
+import purely.improved.PurelyImproved;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionResult;
@@ -19,6 +22,7 @@ import purely.improved.mount.Horses;
 
 /** The extra slot in the horse screen and the picture of its content on the horse. */
 public final class HorseGearClient {
+	private static final Identifier SLOT_ICON = PurelyImproved.id("horse_slot");
 	private static Entity lastClicked;
 
 	private HorseGearClient() {
@@ -62,7 +66,11 @@ public final class HorseGearClient {
 				graphics.fill(x + 1, y + 1, x + 17, y + 17, 0xFF8B8B8B);
 				ItemStack gear = HorseGear.get(horse);
 
-				if (!gear.isEmpty()) graphics.item(gear, x + 1, y + 1);
+				if (gear.isEmpty()) {
+					graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_ICON, x + 1, y + 1, 16, 16);
+				} else {
+					graphics.item(gear, x + 1, y + 1);
+				}
 			});
 
 			ScreenMouseEvents.allowMouseClick(screen).register((current, event) -> {

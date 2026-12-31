@@ -13,7 +13,9 @@
 		"HorseLeavesMixin",
 		"BoatBannerRotationMixin",
 		"BannerHolderMixin",
-		"BoatJumpMixin"
+		"BoatJumpMixin",
+		"HorseInventoryAccessor",
+		"HorseColumnsMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

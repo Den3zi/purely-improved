@@ -15,10 +15,12 @@ public class BoatBannerRotationMixin {
 	@Inject(method = "positionRider", at = @At("TAIL"), require = 0)
 	private void purelyImproved$lookBack(CallbackInfo info, @Local(argsOnly = true) Entity passenger) {
 		if (passenger instanceof ArmorStand stand) {
-			// A banner worn on the head is drawn high up, so the holder sits low in the boat.
-			double yaw = Math.toRadians(((AbstractBoat) (Object) this).getYRot());
-			// 1.7 down to the floor of the boat, 0.22 further towards the back edge.
-			stand.setPos(stand.getX() + Math.sin(yaw) * 0.22, stand.getY() - 1.7, stand.getZ() - Math.cos(yaw) * 0.22);
+			// A banner worn on the head is drawn high up, so the holder sits low. The place is measured
+			// from the boat itself, so it is the same with and without a player in the boat.
+			AbstractBoat boat = (AbstractBoat) (Object) this;
+			double yaw = Math.toRadians(boat.getYRot());
+			// 1.825 down to the floor, 1.0 from the middle of the boat to its back edge.
+			stand.setPos(boat.getX() + Math.sin(yaw), stand.getY() - 1.825, boat.getZ() - Math.cos(yaw));
 			float back = ((AbstractBoat) (Object) this).getYRot() + 180.0F;
 			stand.setYRot(back);
 			stand.setYHeadRot(back);
