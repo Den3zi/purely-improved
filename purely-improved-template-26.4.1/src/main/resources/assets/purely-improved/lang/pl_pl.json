@@ -63,5 +63,9 @@
 	"purely-improved.config.boatBanner": "Banner na łódce",
 	"purely-improved.horse.follow": "Koń podąża za Tobą",
 	"purely-improved.horse.roam": "Koń zwiedza okolicę",
-	"purely-improved.horse.wait": "Koń czeka"
+	"purely-improved.horse.wait": "Koń czeka",
+	"purely-improved.tab": "Purely Improved",
+	"purely-improved.horse.storage": "Skrzynia konia",
+	"purely-improved.horse.chestNotEmpty": "Najpierw opróżnij skrzynię konia.",
+	"item.purely-improved.gear_icon": "Zębatka"
 }

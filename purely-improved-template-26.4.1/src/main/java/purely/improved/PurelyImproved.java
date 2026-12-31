@@ -15,6 +15,7 @@ import purely.improved.cooking.ModItems;
 import purely.improved.fire.FireTypes;
 import purely.improved.leaves.LeafPiles;
 import purely.improved.mount.BoatBanners;
+import purely.improved.mount.HorseGear;
 import purely.improved.mount.Horses;
 import purely.improved.world.ThornProtection;
 
@@ -49,6 +50,8 @@ public class PurelyImproved implements ModInitializer {
 		FireTypes.init();
 		Horses.register();
 		BoatBanners.register();
+		HorseGear.register();
+		ModCreativeTab.register();
 	}
 
 	public static Identifier id(String path) {

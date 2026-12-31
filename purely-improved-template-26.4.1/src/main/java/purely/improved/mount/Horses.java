@@ -6,6 +6,8 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -32,7 +34,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** Horse upgrade: modes, leaves, sprint with boosts, higher step and no suffocating while ridden. */
+/** Horse upgrade: modes, leaves, a speed boost, higher step and no suffocating while ridden. */
 public final class Horses {
 	private static final Set<String> TYPES = Set.of("horse", "donkey", "mule", "skeleton_horse", "zombie_horse");
 	private static final AttachmentType<String> MODE =
@@ -41,14 +43,11 @@ public final class Horses {
 			AttachmentRegistry.createPersistent(PurelyImproved.id("horse_anchor"), BlockPos.CODEC);
 
 	private static final Identifier LEAVES = PurelyImproved.id("horse_leaves");
-	private static final Identifier SPRINT = PurelyImproved.id("horse_sprint");
 	private static final Identifier BOOST = PurelyImproved.id("horse_boost");
 	private static final Identifier STEP = PurelyImproved.id("horse_step");
 	private static final Identifier WAIT = PurelyImproved.id("horse_wait");
 
 	private static final class Sprint {
-		boolean pressed;
-		int lastPress = -100;
 		int boostUntil;
 		int readyAt;
 	}
@@ -70,7 +69,24 @@ public final class Horses {
 				&& entity.getFirstPassenger() instanceof net.minecraft.world.entity.player.Player;
 	}
 
+	/** One press: five seconds of boost, then ten seconds before the next one. */
+	private static void sprintPressed(ServerPlayer player) {
+		if (player.getVehicle() == null || !isRiddenHorse(player.getVehicle())) return;
+
+		int time = player.level().getServer().getTickCount();
+		Sprint sprint = SPRINTS.computeIfAbsent(player.getUUID(), id -> new Sprint());
+
+		if (time >= sprint.readyAt) {
+			sprint.boostUntil = time + 100;
+			sprint.readyAt = time + 300;
+		}
+	}
+
 	public static void register() {
+		PayloadTypeRegistry.serverboundPlay().register(HorseSprintPayload.TYPE, HorseSprintPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(HorseSprintPayload.TYPE,
+				(payload, context) -> sprintPressed(context.player()));
+
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(source.is(DamageTypes.IN_WALL)
 				&& (isRiddenHorse(entity) || entity.getVehicle() != null && isRiddenHorse(entity.getVehicle()))));
 
@@ -134,19 +150,6 @@ public final class Horses {
 	private static void ride(ServerPlayer player, AbstractHorse horse, int time) {
 		RIDDEN.put(horse.getUUID(), horse);
 		Sprint sprint = SPRINTS.computeIfAbsent(player.getUUID(), id -> new Sprint());
-		boolean pressed = player.getLastClientInput().sprint();
-
-		// Two presses within half a second start a two second boost, once every ten seconds.
-		if (pressed && !sprint.pressed) {
-			if (time - sprint.lastPress <= 10 && time >= sprint.readyAt) {
-				sprint.boostUntil = time + 40;
-				sprint.readyAt = time + 200;
-			}
-
-			sprint.lastPress = time;
-		}
-
-		sprint.pressed = pressed;
 		boolean boosting = time < sprint.boostUntil;
 
 		AABB box = horse.getBoundingBox();
@@ -156,15 +159,14 @@ public final class Horses {
 		var total = AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
 		// A cobweb slows by about 75%, 70% less than that is 22%.
 		toggle(horse, Attributes.MOVEMENT_SPEED, LEAVES, -0.22, total, inLeaves);
-		toggle(horse, Attributes.MOVEMENT_SPEED, BOOST, 0.5, total, boosting);
-		toggle(horse, Attributes.MOVEMENT_SPEED, SPRINT, 0.2, total, pressed && !boosting);
+		toggle(horse, Attributes.MOVEMENT_SPEED, BOOST, 0.7, total, boosting);
 		toggle(horse, Attributes.STEP_HEIGHT, STEP, 0.1, AttributeModifier.Operation.ADD_VALUE, true);
 		// A waiting horse moves again as soon as somebody rides it.
 		toggle(horse, Attributes.MOVEMENT_SPEED, WAIT, -1.0, total, false);
 	}
 
 	private static void clearRider(AbstractHorse horse) {
-		for (Identifier id : new Identifier[]{LEAVES, BOOST, SPRINT}) {
+		for (Identifier id : new Identifier[]{LEAVES, BOOST}) {
 			toggle(horse, Attributes.MOVEMENT_SPEED, id, 0, AttributeModifier.Operation.ADD_VALUE, false);
 		}
 

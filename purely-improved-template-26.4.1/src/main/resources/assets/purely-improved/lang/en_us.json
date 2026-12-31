@@ -63,5 +63,9 @@
 	"purely-improved.config.boatBanner": "Banner on boats",
 	"purely-improved.horse.follow": "Your horse follows you",
 	"purely-improved.horse.roam": "Your horse roams nearby",
-	"purely-improved.horse.wait": "Your horse waits"
+	"purely-improved.horse.wait": "Your horse waits",
+	"purely-improved.tab": "Purely Improved",
+	"purely-improved.horse.storage": "Horse chest",
+	"purely-improved.horse.chestNotEmpty": "Empty the horse chest first.",
+	"item.purely-improved.gear_icon": "Gear"
 }
