@@ -21,6 +21,7 @@ public final class PurelyTags {
 	public static final TagKey<Block> ASH_FERTILIZABLE = TagKey.create(Registries.BLOCK, PurelyImproved.id("ash_fertilizable"));
 	public static final TagKey<Block> SWING_THROUGH_BLOCKS = TagKey.create(Registries.BLOCK, PurelyImproved.id("swing_through_blocks"));
 	public static final TagKey<Block> SLEEP_TICKABLE_BLOCKS = TagKey.create(Registries.BLOCK, PurelyImproved.id("sleep_tickable_blocks"));
+	public static final TagKey<Block> LEAF_PILE_REPLACEABLE = TagKey.create(Registries.BLOCK, PurelyImproved.id("leaf_pile_replaceable"));
 	public static final TagKey<Block> LEAVES_NEVER_FALL = TagKey.create(Registries.BLOCK, PurelyImproved.id("leaves_never_fall"));
 	public static final TagKey<Block> NO_PAIRED_OPENING = TagKey.create(Registries.BLOCK, PurelyImproved.id("no_paired_opening"));
 

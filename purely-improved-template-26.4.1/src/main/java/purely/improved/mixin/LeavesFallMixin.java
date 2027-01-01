@@ -15,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import purely.improved.config.ModConfig;
 import purely.improved.leaves.LeafPileBlock;
 import purely.improved.leaves.LeafPiles;
+import purely.improved.leaves.LeafSupport;
 
 /** Leaves that lost their tree fall down instead of slowly disappearing. */
 @Mixin(LeavesBlock.class)
@@ -33,7 +34,8 @@ public class LeavesFallMixin {
 
 		LeafPileBlock pile = LeafPiles.of(state.getBlock());
 
-		if (pile != null) {
+		// The distance alone is not reliable for wide crowns: a leaf still joined to a trunk stays.
+		if (pile != null && !LeafSupport.hasLog(level, pos, state.getBlock())) {
 			// Saplings, sticks and apples, as when leaves decay. Without this trees could not be replanted.
 			Block.dropResources(state, level, pos);
 			LeafPileBlock.drop(level, pos, pile.defaultBlockState().setValue(LeafPileBlock.FALLEN, true));

@@ -1,6 +1,7 @@
 package purely.improved.leaves;
 
 import net.minecraft.core.BlockPos;
+import purely.improved.api.PurelyTags;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -69,7 +70,7 @@ public class LeafPileBlock extends SlabBlock implements Fallable {
 		BlockState below = level.getBlockState(pos.below());
 		boolean ontoPile = below.is(this) && below.getValue(TYPE) == SlabType.BOTTOM;
 
-		if (FallingBlock.isFree(below) || ontoPile && state.getValue(TYPE) != SlabType.DOUBLE) {
+		if (FallingBlock.isFree(below) || below.is(PurelyTags.LEAF_PILE_REPLACEABLE) || ontoPile && state.getValue(TYPE) != SlabType.DOUBLE) {
 			BlockState falling = state.getValue(TYPE) == SlabType.TOP ? state.setValue(TYPE, SlabType.BOTTOM) : state;
 			drop(level, pos, falling);
 		}
@@ -78,6 +79,11 @@ public class LeafPileBlock extends SlabBlock implements Fallable {
 	@Override
 	public void onBrokenAfterFall(Level level, BlockPos pos, FallingBlockEntity entity) {
 		BlockState falling = entity.getBlockState();
+		// Soft plants are crushed, so the pile rests on the ground and not on top of them.
+		if (level.getBlockState(pos).is(PurelyTags.LEAF_PILE_REPLACEABLE)) {
+			level.destroyBlock(pos, true);
+		}
+
 		BlockState there = level.getBlockState(pos);
 		boolean full = falling.getValue(TYPE) == SlabType.DOUBLE;
 
