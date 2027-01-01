@@ -1,5 +1,6 @@
 package purely.improved.client.light;
 
+import purely.improved.api.LightSources;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -108,10 +109,16 @@ public final class DynamicLights {
 			light = Math.max(light, lightOf(item.getItem()));
 		}
 
-		return light;
+		return Math.max(light, LightSources.of(entity));
 	}
 
 	private static int lightOf(ItemStack stack) {
+		int registered = LightSources.of(stack.getItem());
+
+		if (registered > 0) {
+			return registered;
+		}
+
 		if (stack.getItem() == Items.LAVA_BUCKET) {
 			return 15;
 		}

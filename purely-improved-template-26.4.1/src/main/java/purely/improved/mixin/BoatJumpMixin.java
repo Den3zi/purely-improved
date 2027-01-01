@@ -1,5 +1,6 @@
 package purely.improved.mixin;
 
+import purely.improved.api.PurelyTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
@@ -33,7 +34,7 @@ public class BoatJumpMixin implements PlayerRideableJumping {
 
 	@Override
 	public boolean canJump() {
-		return ModConfig.get().boatJump;
+		return ModConfig.get().boatJump && !PurelyTags.is((AbstractBoat) (Object) this, PurelyTags.BOAT_JUMP_DISABLED);
 	}
 
 	@Override

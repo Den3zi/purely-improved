@@ -1,5 +1,7 @@
 package purely.improved.grave;
 
+import purely.improved.api.grave.GraveExtensions;
+import purely.improved.api.grave.GraveEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -41,7 +43,11 @@ public final class GraveCreator {
 		// The same amount vanilla would drop as orbs.
 		int xp = Math.min(player.experienceLevel * 7, 100);
 
-		if (inventory.isEmpty() && carried.isEmpty() && xp == 0) {
+		if (inventory.isEmpty() && carried.isEmpty() && xp == 0 && GraveExtensions.all().isEmpty()) {
+			return;
+		}
+
+		if (!GraveEvents.ALLOW_CREATE.invoker().allow(player, level, source)) {
 			return;
 		}
 
@@ -72,6 +78,17 @@ public final class GraveCreator {
 			player.containerMenu.setCarried(ItemStack.EMPTY);
 		}
 
+		GraveExtensions.all().forEach((id, extension) -> {
+			for (ItemStack stack : extension.take(player)) {
+				if (!stack.isEmpty()) content.add(new GraveBlockEntity.Entry(-2, stack.copy(), id.toString()));
+			}
+		});
+
+		if (content.isEmpty() && xp == 0) {
+			level.removeBlock(pos, false);
+			return;
+		}
+
 		grave.fill(player, content, xp);
 		BlockState placed = level.getBlockState(pos);
 		level.sendBlockUpdated(pos, placed, placed, 3);
@@ -82,6 +99,7 @@ public final class GraveCreator {
 		player.totalExperience = 0;
 
 		player.sendSystemMessage(Component.translatable("purely-improved.grave.created", pos.getX(), pos.getY(), pos.getZ()));
+		GraveEvents.AFTER_CREATE.invoker().created(player, level, pos);
 	}
 
 	/** Items with Curse of Vanishing are left for vanilla to destroy. */

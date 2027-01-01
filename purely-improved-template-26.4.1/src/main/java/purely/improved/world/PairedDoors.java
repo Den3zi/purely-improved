@@ -1,5 +1,6 @@
 package purely.improved.world;
 
+import purely.improved.api.PurelyTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -22,7 +23,8 @@ public final class PairedDoors {
 	public static void syncDoor(Level level, BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
 
-		if (!ModConfig.get().doubleDoors || !state.hasProperty(BlockStateProperties.DOOR_HINGE)) return;
+		if (!ModConfig.get().doubleDoors || !state.hasProperty(BlockStateProperties.DOOR_HINGE)
+				|| state.is(PurelyTags.NO_PAIRED_OPENING)) return;
 
 		// Always work with the lower halves.
 		if (isUpper(state)) {
@@ -48,7 +50,8 @@ public final class PairedDoors {
 	public static void syncTrapdoors(Level level, BlockPos start) {
 		BlockState state = level.getBlockState(start);
 
-		if (!ModConfig.get().doubleDoors || !state.hasProperty(BlockStateProperties.HALF)) return;
+		if (!ModConfig.get().doubleDoors || !state.hasProperty(BlockStateProperties.HALF)
+				|| state.is(PurelyTags.NO_PAIRED_OPENING)) return;
 
 		boolean open = state.getValue(BlockStateProperties.OPEN);
 		// Nearest first, only through trapdoors that touch each other.

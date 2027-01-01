@@ -1,0 +1,8 @@
+{
+	"values": [
+		{
+			"id": "#purely-improved:weather_affected",
+			"required": false
+		}
+	]
+}

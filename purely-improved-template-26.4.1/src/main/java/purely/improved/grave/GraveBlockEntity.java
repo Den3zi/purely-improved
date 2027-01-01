@@ -1,5 +1,7 @@
 package purely.improved.grave;
 
+import purely.improved.api.grave.GraveExtensions;
+import net.minecraft.resources.Identifier;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
@@ -19,14 +21,25 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class GraveBlockEntity extends BlockEntity {
-	/** An item and the inventory slot it came from. Slot -1 means it was held by the cursor. */
-	public record Entry(int slot, ItemStack stack) {
+	/**
+	 * An item and the inventory slot it came from. Slot -1 means it was held by the cursor. A source
+	 * is the id of the mod extension it came from, empty for the normal inventory.
+	 */
+	public record Entry(int slot, ItemStack stack, String source) {
+		public Entry(int slot, ItemStack stack) {
+			this(slot, stack, "");
+		}
+
 		static final Codec<Entry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				Codec.INT.fieldOf("slot").forGetter(Entry::slot),
-				ItemStack.CODEC.fieldOf("stack").forGetter(Entry::stack)
+				ItemStack.CODEC.fieldOf("stack").forGetter(Entry::stack),
+				// Graves saved before this field existed load as normal inventory.
+				Codec.STRING.optionalFieldOf("source", "").forGetter(Entry::source)
 		).apply(instance, Entry::new));
 	}
 
@@ -75,6 +88,8 @@ public class GraveBlockEntity extends BlockEntity {
 
 		// First every item whose old slot is still free, then the others.
 		for (Entry entry : items) {
+			if (!entry.source().isEmpty()) continue;
+
 			int slot = entry.slot();
 
 			if (slot >= 0 && slot < inventory.getContainerSize() && inventory.getItem(slot).isEmpty()) {
@@ -84,7 +99,23 @@ public class GraveBlockEntity extends BlockEntity {
 			}
 		}
 
+		// Items of other mods go back through their extension, or into the inventory if it is gone.
+		Map<String, List<ItemStack>> extra = new LinkedHashMap<>();
+
+		for (Entry entry : items) {
+			if (!entry.source().isEmpty()) {
+				extra.computeIfAbsent(entry.source(), key -> new ArrayList<>()).add(entry.stack().copy());
+			}
+		}
+
+		extra.forEach((source, stacks) -> {
+			GraveExtensions.GraveExtension extension = GraveExtensions.all().get(Identifier.parse(source));
+			rest.addAll(extension == null ? stacks : extension.giveBack(player, stacks));
+		});
+
 		for (ItemStack stack : rest) {
+			if (stack.isEmpty()) continue;
+
 			inventory.add(stack);
 
 			if (!stack.isEmpty()) {

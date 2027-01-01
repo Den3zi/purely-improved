@@ -1,5 +1,6 @@
 package purely.improved.grave;
 
+import purely.improved.api.grave.GraveEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -41,9 +42,10 @@ public class GraveBlock extends Block implements EntityBlock {
 		if (level.getBlockEntity(pos) instanceof GraveBlockEntity grave) {
 			if (!grave.isOwner(serverPlayer)) {
 				serverPlayer.sendSystemMessage(Component.translatable("purely-improved.grave.notOwner"));
-			} else {
+			} else if (GraveEvents.ALLOW_LOOT.invoker().allow(serverPlayer, pos)) {
 				grave.giveBack(serverPlayer);
 				level.removeBlock(pos, false);
+				GraveEvents.AFTER_LOOT.invoker().looted(serverPlayer, pos);
 			}
 		}
 

@@ -6,41 +6,80 @@ import net.fabricmc.loader.api.FabricLoader;
 import purely.improved.PurelyImproved;
 
 import java.io.IOException;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class ModConfig {
+	/** Marks a switch for the settings screen. A new feature only needs such a field and its name in the language files. */
+	@Retention(RetentionPolicy.RUNTIME)
+	@Target(ElementType.FIELD)
+	public @interface Option {
+		/** The section it is listed in. */
+		String value();
+	}
+
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("purely-improved.json");
 	private static ModConfig instance = new ModConfig();
 
+	@Option("lighting")
 	public boolean enabled = true;
+	@Option("lighting")
 	public boolean heldItems = true;
+	@Option("lighting")
 	public boolean droppedItems = true;
+	@Option("lighting")
 	public boolean burningEntities = true;
+	@Option("gravesSection")
 	public boolean graves = true;
-	public boolean paintingSwap = true;
-	public boolean advancementLinks = true;
-	public boolean weatherGrowth = true;
-	public boolean betterHorses = true;
-	public boolean boatJump = true;
-	public boolean boatBanner = true;
-	public boolean colouredFire = true;
-	public boolean campfireKeepsFood = true;
-	public boolean leafPiles = true;
-	public boolean doubleDoors = true;
-	public boolean cactusKeepsItems = true;
-	public boolean thornProtection = true;
-	public boolean nameTags = true;
-	public boolean attackThroughPlants = true;
-	public boolean spyglassZoom = true;
-	public boolean screenBlur = true;
-	public boolean sleepCooking = true;
-	public boolean sorting = true;
-	public boolean safeSleep = true;
-	public boolean reusableStrawBed = true;
+	@Option("inventory")
 	public boolean scrollTransfer = true;
+	@Option("inventory")
 	public boolean flyingItems = true;
+	@Option("sortingSection")
+	public boolean sorting = true;
+	@Option("sleeping")
+	public boolean safeSleep = true;
+	@Option("sleeping")
+	public boolean reusableStrawBed = true;
+	@Option("sleeping")
+	public boolean sleepCooking = true;
+	@Option("view")
+	public boolean spyglassZoom = true;
+	@Option("view")
+	public boolean screenBlur = true;
+	@Option("mobs")
+	public boolean nameTags = true;
+	@Option("mobs")
+	public boolean attackThroughPlants = true;
+	@Option("world")
+	public boolean doubleDoors = true;
+	@Option("world")
+	public boolean cactusKeepsItems = true;
+	@Option("world")
+	public boolean thornProtection = true;
+	@Option("world")
+	public boolean colouredFire = true;
+	@Option("world")
+	public boolean campfireKeepsFood = true;
+	@Option("world")
+	public boolean leafPiles = true;
+	@Option("riding")
+	public boolean betterHorses = true;
+	@Option("riding")
+	public boolean boatJump = true;
+	@Option("riding")
+	public boolean boatBanner = true;
+	@Option("extras")
+	public boolean paintingSwap = true;
+	@Option("extras")
+	public boolean advancementLinks = true;
+	@Option("extras")
+	public boolean weatherGrowth = true;
 
 	public static ModConfig get() {
 		return instance;

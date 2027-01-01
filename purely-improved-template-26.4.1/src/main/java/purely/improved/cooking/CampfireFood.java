@@ -1,5 +1,6 @@
 package purely.improved.cooking;
 
+import purely.improved.api.PurelyTags;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
@@ -110,7 +111,7 @@ public final class CampfireFood {
 
 			long readyAt = stack.get(DataComponents.CUSTOM_DATA).copyTag().getLongOr(KEY, 0L);
 
-			if (!stack.is(ModItems.ASH) && level.getGameTime() - readyAt >= BURN_TICKS) {
+			if (!stack.is(ModItems.ASH) && !stack.is(PurelyTags.NEVER_BURNS) && level.getGameTime() - readyAt >= BURN_TICKS) {
 				items.set(i, markReady(new ItemStack(ModItems.ASH), level.getGameTime()));
 				changed(level, pos, campfire);
 			}

@@ -34,7 +34,8 @@ public class HorseGearLayer extends RenderLayer<LivingEntityRenderState, EntityM
 
 			poseStack.pushPose();
 			// In model space down is positive and the tail is towards positive z.
-			poseStack.translate(side * 0.40, 0.45, 0.30);
+			float[] offset = look.purelyImproved$gearOffset();
+			poseStack.translate(side * offset[0], offset[1], offset[2]);
 
 			if (look.purelyImproved$isFaded()) {
 				drawFaded(poseStack, collector, light, look.purelyImproved$gearColour(), side);

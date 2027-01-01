@@ -8,10 +8,15 @@ import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
 import me.shedaniel.clothconfig2.impl.builders.SubCategoryBuilder;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import purely.improved.client.api.ConfigSections;
 import purely.improved.config.ModConfig;
 
+import java.lang.reflect.Field;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.function.Consumer;
 
+/** Builds the screen from the marked fields of ModConfig, so new switches appear by themselves. */
 public class ModMenuIntegration implements ModMenuApi {
 	@Override
 	public ConfigScreenFactory<?> getModConfigScreenFactory() {
@@ -23,85 +28,58 @@ public class ModMenuIntegration implements ModMenuApi {
 		ConfigBuilder builder = ConfigBuilder.create()
 				.setParentScreen(parent)
 				.setTitle(Component.translatable("purely-improved.config.title"))
-				.setSavingRunnable(ModConfig::save);
+				.setSavingRunnable(() -> {
+					ModConfig.save();
+					ConfigSections.all().forEach(toggle -> toggle.save().run());
+				});
 		ConfigCategory category = builder.getOrCreateCategory(Component.translatable("purely-improved.config.general"));
 		ConfigEntryBuilder entries = builder.entryBuilder();
+		// Title key to section, in the order they first appear.
+		Map<String, SubCategoryBuilder> sections = new LinkedHashMap<>();
 
-		// Every feature group gets its own collapsible section.
-		SubCategoryBuilder lighting = entries.startSubCategory(Component.translatable("purely-improved.config.lighting"));
-		add(lighting, entries, "enabled", config.enabled, value -> config.enabled = value);
-		add(lighting, entries, "heldItems", config.heldItems, value -> config.heldItems = value);
-		add(lighting, entries, "droppedItems", config.droppedItems, value -> config.droppedItems = value);
-		add(lighting, entries, "burningEntities", config.burningEntities, value -> config.burningEntities = value);
-		lighting.setExpanded(false);
-		category.addEntry(lighting.build());
+		for (Field field : ModConfig.class.getDeclaredFields()) {
+			ModConfig.Option option = field.getAnnotation(ModConfig.Option.class);
 
-		SubCategoryBuilder graves = entries.startSubCategory(Component.translatable("purely-improved.config.gravesSection"));
-		add(graves, entries, "graves", config.graves, value -> config.graves = value);
-		graves.setExpanded(false);
-		category.addEntry(graves.build());
+			if (option == null) continue;
 
-		SubCategoryBuilder inventory = entries.startSubCategory(Component.translatable("purely-improved.config.inventory"));
-		add(inventory, entries, "scrollTransfer", config.scrollTransfer, value -> config.scrollTransfer = value);
-		add(inventory, entries, "flyingItems", config.flyingItems, value -> config.flyingItems = value);
-		inventory.setExpanded(false);
-		category.addEntry(inventory.build());
+			add(sections, entries, "purely-improved.config." + option.value(), "purely-improved.config." + field.getName(),
+					read(field, config), value -> write(field, config, value));
+		}
 
-		SubCategoryBuilder sorting = entries.startSubCategory(Component.translatable("purely-improved.config.sortingSection"));
-		add(sorting, entries, "sorting", config.sorting, value -> config.sorting = value);
-		sorting.setExpanded(false);
-		category.addEntry(sorting.build());
+		for (ConfigSections.Toggle toggle : ConfigSections.all()) {
+			add(sections, entries, toggle.sectionKey(), toggle.labelKey(), toggle.get().getAsBoolean(), toggle.set());
+		}
 
-		SubCategoryBuilder sleeping = entries.startSubCategory(Component.translatable("purely-improved.config.sleeping"));
-		add(sleeping, entries, "safeSleep", config.safeSleep, value -> config.safeSleep = value);
-		add(sleeping, entries, "reusableStrawBed", config.reusableStrawBed, value -> config.reusableStrawBed = value);
-		add(sleeping, entries, "sleepCooking", config.sleepCooking, value -> config.sleepCooking = value);
-		sleeping.setExpanded(false);
-		category.addEntry(sleeping.build());
-
-		SubCategoryBuilder view = entries.startSubCategory(Component.translatable("purely-improved.config.view"));
-		add(view, entries, "spyglassZoom", config.spyglassZoom, value -> config.spyglassZoom = value);
-		add(view, entries, "screenBlur", config.screenBlur, value -> config.screenBlur = value);
-		view.setExpanded(false);
-		category.addEntry(view.build());
-
-		SubCategoryBuilder mobs = entries.startSubCategory(Component.translatable("purely-improved.config.mobs"));
-		add(mobs, entries, "nameTags", config.nameTags, value -> config.nameTags = value);
-		add(mobs, entries, "attackThroughPlants", config.attackThroughPlants, value -> config.attackThroughPlants = value);
-		mobs.setExpanded(false);
-		category.addEntry(mobs.build());
-
-		SubCategoryBuilder blocks = entries.startSubCategory(Component.translatable("purely-improved.config.world"));
-		add(blocks, entries, "doubleDoors", config.doubleDoors, value -> config.doubleDoors = value);
-		add(blocks, entries, "cactusKeepsItems", config.cactusKeepsItems, value -> config.cactusKeepsItems = value);
-		add(blocks, entries, "thornProtection", config.thornProtection, value -> config.thornProtection = value);
-		add(blocks, entries, "colouredFire", config.colouredFire, value -> config.colouredFire = value);
-		add(blocks, entries, "campfireKeepsFood", config.campfireKeepsFood, value -> config.campfireKeepsFood = value);
-		add(blocks, entries, "leafPiles", config.leafPiles, value -> config.leafPiles = value);
-		blocks.setExpanded(false);
-		category.addEntry(blocks.build());
-
-		SubCategoryBuilder riding = entries.startSubCategory(Component.translatable("purely-improved.config.riding"));
-		add(riding, entries, "betterHorses", config.betterHorses, value -> config.betterHorses = value);
-		add(riding, entries, "boatJump", config.boatJump, value -> config.boatJump = value);
-		add(riding, entries, "boatBanner", config.boatBanner, value -> config.boatBanner = value);
-		riding.setExpanded(false);
-		category.addEntry(riding.build());
-
-		SubCategoryBuilder extras = entries.startSubCategory(Component.translatable("purely-improved.config.extras"));
-		add(extras, entries, "paintingSwap", config.paintingSwap, value -> config.paintingSwap = value);
-		add(extras, entries, "advancementLinks", config.advancementLinks, value -> config.advancementLinks = value);
-		add(extras, entries, "weatherGrowth", config.weatherGrowth, value -> config.weatherGrowth = value);
-		extras.setExpanded(false);
-		category.addEntry(extras.build());
+		sections.values().forEach(section -> {
+			section.setExpanded(false);
+			category.addEntry(section.build());
+		});
 
 		return builder.build();
 	}
 
-	private static void add(SubCategoryBuilder section, ConfigEntryBuilder entries, String key, boolean current, Consumer<Boolean> save) {
-		section.add(entries.startBooleanToggle(Component.translatable("purely-improved.config." + key), current)
-				.setDefaultValue(true)
-				.setSaveConsumer(save)
-				.build());
+	private static void add(Map<String, SubCategoryBuilder> sections, ConfigEntryBuilder entries, String sectionKey,
+			String labelKey, boolean current, Consumer<Boolean> save) {
+		sections.computeIfAbsent(sectionKey, key -> entries.startSubCategory(Component.translatable(key)))
+				.add(entries.startBooleanToggle(Component.translatable(labelKey), current)
+						.setDefaultValue(true)
+						.setSaveConsumer(save)
+						.build());
+	}
+
+	private static boolean read(Field field, ModConfig config) {
+		try {
+			return field.getBoolean(config);
+		} catch (IllegalAccessException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	private static void write(Field field, ModConfig config, boolean value) {
+		try {
+			field.setBoolean(config, value);
+		} catch (IllegalAccessException e) {
+			throw new IllegalStateException(e);
+		}
 	}
 }

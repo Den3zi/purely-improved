@@ -1,5 +1,7 @@
 package purely.improved.client.mixin;
 
+import purely.improved.client.api.MountGearOffsets;
+import purely.improved.api.PurelyTags;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.Minecraft;
@@ -34,7 +36,7 @@ public abstract class HorseSeeThroughMixin {
 		Minecraft client = Minecraft.getInstance();
 		HorseLook look = (HorseLook) state;
 		boolean faded = client.player != null && client.player.getVehicle() == entity && client.player.getXRot() > 60
-				&& Horses.isRiddenHorse(entity);
+				&& Horses.isRiddenHorse(entity) && Horses.has(entity, PurelyTags.MOUNT_SEE_THROUGH);
 		look.purelyImproved$setFaded(faded);
 
 		if (faded) {
@@ -45,6 +47,7 @@ public abstract class HorseSeeThroughMixin {
 
 		ItemStack gear = Horses.isHorse(entity) && ModConfig.get().betterHorses ? HorseGear.get(entity) : ItemStack.EMPTY;
 
+		look.purelyImproved$setGearOffset(MountGearOffsets.of(entity.getType()));
 		look.purelyImproved$setGearColour(gear.getItem() instanceof BannerItem banner
 				? 0xFF000000 | purelyImproved$rgb(banner.getColor().getSerializedName()) : 0);
 

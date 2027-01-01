@@ -23,7 +23,12 @@ public final class LeafPileColours {
 
 	public static void register() {
 		for (LeafPileBlock block : LeafPiles.ALL) {
-			String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).getPath();
+			var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block);
+
+			// Piles of other mods bring their own colours.
+			if (!id.getNamespace().equals(purely.improved.PurelyImproved.MOD_ID)) continue;
+
+			String path = id.getPath();
 			String wood = path.substring("leaf_pile_".length());
 
 			if (!FIXED.containsKey(wood) && !BIOME.contains(wood)) continue;

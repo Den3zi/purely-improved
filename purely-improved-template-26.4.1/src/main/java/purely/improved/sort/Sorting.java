@@ -1,5 +1,6 @@
 package purely.improved.sort;
 
+import purely.improved.api.SortableContainers;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.component.DataComponents;
@@ -36,7 +37,8 @@ public final class Sorting {
 	/** Container slots, or the three main rows of the player. Hotbar, armor and off hand are never touched. */
 	public static List<Slot> slots(AbstractContainerMenu menu, boolean container) {
 		boolean isContainer = menu instanceof ChestMenu || menu instanceof ShulkerBoxMenu
-				|| menu instanceof HopperMenu || menu instanceof DispenserMenu;
+				|| menu instanceof HopperMenu || menu instanceof DispenserMenu
+				|| SortableContainers.contains(menu);
 
 		if (container ? !isContainer : !(isContainer || menu instanceof InventoryMenu)) {
 			return List.of();

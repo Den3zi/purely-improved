@@ -1,5 +1,8 @@
 package purely.improved.mount;
 
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.tags.TagKey;
+import purely.improved.api.PurelyTags;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -10,7 +13,6 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,12 +33,10 @@ import purely.improved.world.Loaded;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 /** Horse upgrade: modes, leaves, a speed boost, higher step and no suffocating while ridden. */
 public final class Horses {
-	private static final Set<String> TYPES = Set.of("horse", "donkey", "mule", "skeleton_horse", "zombie_horse");
 	private static final AttachmentType<String> MODE =
 			AttachmentRegistry.createPersistent(PurelyImproved.id("horse_mode"), Codec.STRING);
 	private static final AttachmentType<BlockPos> ANCHOR =
@@ -63,8 +63,11 @@ public final class Horses {
 	}
 
 	public static boolean isHorse(Entity entity) {
-		return entity instanceof AbstractHorse
-				&& TYPES.contains(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath());
+		return entity instanceof AbstractHorse && PurelyTags.is(entity, PurelyTags.HORSES);
+	}
+
+	public static boolean has(Entity entity, TagKey<EntityType<?>> ability) {
+		return isHorse(entity) && PurelyTags.is(entity, ability);
 	}
 
 	public static boolean isRiddenHorse(Entity entity) {
@@ -74,7 +77,8 @@ public final class Horses {
 
 	/** One press: five seconds of boost, then ten seconds before the next one. */
 	private static void sprintPressed(ServerPlayer player) {
-		if (player.getVehicle() == null || !isRiddenHorse(player.getVehicle())) return;
+		if (player.getVehicle() == null || !isRiddenHorse(player.getVehicle())
+				|| !has(player.getVehicle(), PurelyTags.MOUNT_BOOST)) return;
 
 		int time = player.level().getServer().getTickCount();
 		Sprint sprint = SPRINTS.computeIfAbsent(player.getUUID(), id -> new Sprint());
@@ -96,7 +100,7 @@ public final class Horses {
 		// Sneaking and right clicking your own horse with an empty hand changes its mode.
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			if (!ModConfig.get().betterHorses || hand != InteractionHand.MAIN_HAND || !player.isShiftKeyDown()
-					|| !player.getMainHandItem().isEmpty() || player.isSpectator() || !isHorse(entity)
+					|| !player.getMainHandItem().isEmpty() || player.isSpectator() || !has(entity, PurelyTags.MOUNT_MODES)
 					|| !((AbstractHorse) entity).isTamed()) {
 				return InteractionResult.PASS;
 			}
@@ -143,7 +147,7 @@ public final class Horses {
 			if (time % 10 != 0 || !ModConfig.get().betterHorses) return;
 
 			for (AbstractHorse horse : Loaded.horses()) {
-				if (isHorse(horse)) behave(horse);
+				if (has(horse, PurelyTags.MOUNT_MODES)) behave(horse);
 			}
 		});
 	}
@@ -169,7 +173,7 @@ public final class Horses {
 		}
 
 		AABB box = horse.getBoundingBox();
-		boolean inLeaves = BlockPos.betweenClosedStream(box)
+		boolean inLeaves = has(horse, PurelyTags.MOUNT_LEAVES) && BlockPos.betweenClosedStream(box)
 				.anyMatch(pos -> horse.level().getBlockState(pos).getBlock() instanceof LeavesBlock);
 
 		var total = AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;

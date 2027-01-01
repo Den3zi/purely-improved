@@ -1,5 +1,6 @@
 package purely.improved.mount;
 
+import purely.improved.api.PurelyTags;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -60,7 +61,7 @@ public final class BoatBanners {
 				return InteractionResult.SUCCESS;
 			}
 
-			if (ModConfig.get().boatBanner && holder == null && held.is(ItemTags.BANNERS) && boat.getPassengers().size() < 2) {
+			if (ModConfig.get().boatBanner && !PurelyTags.is(boat, PurelyTags.BOAT_BANNER_DISABLED) && holder == null && held.is(ItemTags.BANNERS) && boat.getPassengers().size() < 2) {
 				if (level instanceof ServerLevel server) {
 					ArmorStand stand = new ArmorStand(server, boat.getX(), boat.getY(), boat.getZ());
 					stand.setInvisible(true);

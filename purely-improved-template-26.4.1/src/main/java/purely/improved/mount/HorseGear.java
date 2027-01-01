@@ -1,5 +1,6 @@
 package purely.improved.mount;
 
+import purely.improved.api.PurelyTags;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -138,7 +139,7 @@ public final class HorseGear {
 
 	private static void click(ServerPlayer player, HorseGearPayload payload) {
 		if (!ModConfig.get().betterHorses || player.isSpectator()
-				|| !(player.level().getEntity(payload.horseId()) instanceof AbstractHorse horse) || !Horses.isHorse(horse)
+				|| !(player.level().getEntity(payload.horseId()) instanceof AbstractHorse horse) || !Horses.has(horse, PurelyTags.MOUNT_GEAR)
 				|| !horse.isTamed() || !horse.isAlive() || player.distanceTo(horse) > 8) {
 			return;
 		}

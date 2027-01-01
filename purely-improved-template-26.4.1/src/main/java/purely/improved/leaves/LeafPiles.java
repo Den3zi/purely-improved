@@ -46,6 +46,26 @@ public final class LeafPiles {
 		return BY_LEAVES.get(leaves);
 	}
 
+	public static LeafPileBlock create(Identifier id, Block leaves) {
+		// Sound, hardness, map colour and burning are the same as for the leaves.
+		BlockBehaviour.Properties properties = BlockBehaviour.Properties.ofFullCopy(leaves)
+				.setId(ResourceKey.create(Registries.BLOCK, id))
+				.randomTicks()
+				.noOcclusion()
+				.noLootTable();
+
+		LeafPileBlock block = Registry.register(BuiltInRegistries.BLOCK, id, new LeafPileBlock(properties, leaves));
+		Registry.register(BuiltInRegistries.ITEM, id, new BlockItem(block,
+				new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).useBlockDescriptionPrefix()));
+		link(leaves, block);
+		return block;
+	}
+
+	public static void link(Block leaves, LeafPileBlock pile) {
+		if (!ALL.contains(pile)) ALL.add(pile);
+		BY_LEAVES.put(leaves, pile);
+	}
+
 	public static void register() {
 		for (String wood : WOODS) {
 			Block leaves = BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(wood + "_leaves"));
@@ -54,19 +74,7 @@ public final class LeafPiles {
 				leaves = BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace("flowering_azalea_leaves"));
 			}
 
-			Identifier id = PurelyImproved.id("leaf_pile_" + wood);
-			// Sound, hardness, map colour and burning are the same as for the leaves.
-			BlockBehaviour.Properties properties = BlockBehaviour.Properties.ofFullCopy(leaves)
-					.setId(ResourceKey.create(Registries.BLOCK, id))
-					.randomTicks()
-					.noOcclusion()
-					.noLootTable();
-
-			LeafPileBlock block = Registry.register(BuiltInRegistries.BLOCK, id, new LeafPileBlock(properties, leaves));
-			Registry.register(BuiltInRegistries.ITEM, id, new BlockItem(block,
-					new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).useBlockDescriptionPrefix()));
-			ALL.add(block);
-			BY_LEAVES.put(leaves, block);
+			create(PurelyImproved.id("leaf_pile_" + wood), leaves);
 		}
 
 		// A full block gives the real leaf block back, a single slab gives the slab. Any tool will do.

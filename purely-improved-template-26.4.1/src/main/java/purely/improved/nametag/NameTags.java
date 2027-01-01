@@ -1,12 +1,12 @@
 package purely.improved.nametag;
 
+import purely.improved.api.PurelyTags;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -29,8 +29,7 @@ public final class NameTags {
 	}
 
 	public static boolean canName(Entity entity) {
-		return entity instanceof Mob
-				&& !BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath().equals("ender_dragon");
+		return entity instanceof Mob && !PurelyTags.is(entity, PurelyTags.CANNOT_BE_NAMED);
 	}
 
 	public static void register() {

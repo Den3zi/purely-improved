@@ -1,5 +1,7 @@
 package purely.improved.sleep;
 
+import purely.improved.api.SleepTickable;
+import purely.improved.api.PurelyTags;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -31,7 +33,9 @@ public final class SleepCooking {
 
 	public static void register() {
 		ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((blockEntity, level) -> {
-			if (blockEntity instanceof AbstractFurnaceBlockEntity || blockEntity instanceof CampfireBlockEntity
+			// The vanilla classes are listed too, so furnaces of other mods built on them work untagged.
+			if (blockEntity instanceof SleepTickable || blockEntity.getBlockState().is(PurelyTags.SLEEP_TICKABLE_BLOCKS)
+					|| blockEntity instanceof AbstractFurnaceBlockEntity || blockEntity instanceof CampfireBlockEntity
 					|| blockEntity instanceof BrewingStandBlockEntity) {
 				LOADED.add(blockEntity);
 			}
@@ -58,6 +62,11 @@ public final class SleepCooking {
 	@SuppressWarnings("unchecked")
 	private static <T extends BlockEntity> void run(T blockEntity, long ticks) {
 		if (!(blockEntity.getLevel() instanceof ServerLevel level)) return;
+
+		if (blockEntity instanceof SleepTickable tickable) {
+			tickable.skipTicks(level, ticks);
+			return;
+		}
 
 		BlockPos pos = blockEntity.getBlockPos();
 

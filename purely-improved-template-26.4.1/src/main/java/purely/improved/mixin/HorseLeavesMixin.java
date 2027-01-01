@@ -1,5 +1,6 @@
 package purely.improved.mixin;
 
+import purely.improved.api.PurelyTags;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
@@ -24,8 +25,9 @@ public class HorseLeavesMixin {
 				&& context instanceof EntityCollisionContext entityContext) {
 			Entity entity = entityContext.getEntity();
 
-			if (entity != null && (Horses.isRiddenHorse(entity)
-					|| entity.getVehicle() != null && Horses.isRiddenHorse(entity.getVehicle()))) {
+			Entity mount = entity != null && entity.getVehicle() != null ? entity.getVehicle() : entity;
+
+			if (mount != null && Horses.isRiddenHorse(mount) && Horses.has(mount, PurelyTags.MOUNT_LEAVES)) {
 				return Shapes.empty();
 			}
 		}

@@ -1,5 +1,6 @@
 package purely.improved.client.mount;
 
+import purely.improved.api.PurelyTags;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -16,7 +17,6 @@ import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import purely.improved.PurelyImproved;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -40,16 +40,12 @@ public final class HorseGearClient {
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	public static void register() {
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, renderer, helper, context) -> {
-			String name = BuiltInRegistries.ENTITY_TYPE.getKey(entityType).getPath();
-
-			if (name.equals("horse") || name.equals("donkey") || name.equals("mule")
-					|| name.equals("skeleton_horse") || name.equals("zombie_horse")) {
-				helper.register(new HorseGearLayer((net.minecraft.client.renderer.entity.RenderLayerParent) renderer));
-			}
+			// Tags are not loaded yet here, so every mob gets the layer. It draws only if there is gear.
+			helper.register(new HorseGearLayer((net.minecraft.client.renderer.entity.RenderLayerParent) renderer));
 		});
 
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
-			if (level.isClientSide() && Horses.isHorse(entity)) lastClicked = entity;
+			if (level.isClientSide() && Horses.has(entity, PurelyTags.MOUNT_GEAR)) lastClicked = entity;
 			return InteractionResult.PASS;
 		});
 
@@ -147,7 +143,7 @@ public final class HorseGearClient {
 
 		Entity vehicle = client.player.getVehicle();
 
-		if (vehicle != null && Horses.isHorse(vehicle)) return vehicle;
+		if (vehicle != null && Horses.has(vehicle, PurelyTags.MOUNT_GEAR)) return vehicle;
 
 		return lastClicked != null && !lastClicked.isRemoved() && lastClicked.distanceTo(client.player) < 8 ? lastClicked : null;
 	}

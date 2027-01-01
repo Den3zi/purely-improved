@@ -1,9 +1,9 @@
 package purely.improved.sleep;
 
+import purely.improved.api.PurelyTags;
 import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
 import net.fabricmc.fabric.api.util.EventResult;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
@@ -16,14 +16,8 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import purely.improved.config.ModConfig;
 
-import java.util.Set;
-
 /** A monster only stops you from sleeping if it can walk to you or shoot you. */
 public final class SafeSleep {
-	// These always attack from a distance. Others count if they hold a ranged weapon.
-	private static final Set<String> SHOOTERS = Set.of("witch", "blaze", "ghast", "breeze", "shulker",
-			"guardian", "elder_guardian", "wither", "evoker", "phantom", "vex", "ender_dragon");
-
 	private SafeSleep() {
 	}
 
@@ -46,10 +40,8 @@ public final class SafeSleep {
 	}
 
 	private static boolean isHostile(Mob mob, Player player) {
-		String type = type(mob);
-
 		// Calm endermen and zombified piglins never bothered a sleeper.
-		if (type.equals("enderman") || type.equals("zombified_piglin")) {
+		if (PurelyTags.is(mob, PurelyTags.SLEEP_NEUTRAL)) {
 			return mob.getTarget() == player;
 		}
 
@@ -57,7 +49,7 @@ public final class SafeSleep {
 	}
 
 	private static boolean canReach(Level level, Mob mob, BlockPos bed) {
-		boolean shooter = SHOOTERS.contains(type(mob))
+		boolean shooter = PurelyTags.is(mob, PurelyTags.RANGED_ATTACKERS)
 				|| mob.getMainHandItem().is(Items.BOW)
 				|| mob.getMainHandItem().is(Items.CROSSBOW)
 				|| mob.getMainHandItem().is(Items.TRIDENT);
@@ -70,9 +62,5 @@ public final class SafeSleep {
 		// The game's own path finding knows about doors, including zombies that break them on hard.
 		Path path = mob.getNavigation().createPath(bed, 1);
 		return path != null && path.canReach();
-	}
-
-	private static String type(Mob mob) {
-		return BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getPath();
 	}
 }

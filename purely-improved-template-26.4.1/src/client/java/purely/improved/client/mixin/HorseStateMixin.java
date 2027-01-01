@@ -16,6 +16,19 @@ public class HorseStateMixin implements HorseLook {
 	@Unique
 	private int purelyImproved$gearColour;
 
+	@Unique
+	private float[] purelyImproved$gearOffset = {0.40F, 0.45F, 0.30F};
+
+	@Override
+	public float[] purelyImproved$gearOffset() {
+		return purelyImproved$gearOffset;
+	}
+
+	@Override
+	public void purelyImproved$setGearOffset(float[] offset) {
+		purelyImproved$gearOffset = offset;
+	}
+
 	@Override
 	public int purelyImproved$gearColour() {
 		return purelyImproved$gearColour;

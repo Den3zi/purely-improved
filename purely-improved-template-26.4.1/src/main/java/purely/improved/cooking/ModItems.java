@@ -1,5 +1,6 @@
 package purely.improved.cooking;
 
+import purely.improved.api.PurelyTags;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
@@ -19,7 +20,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import purely.improved.PurelyImproved;
-import purely.improved.world.Growth;
 
 public final class ModItems {
 	public static Item ASH;
@@ -52,7 +52,7 @@ public final class ModItems {
 			ItemStack held = player.getItemInHand(hand);
 			BlockPos pos = hit.getBlockPos();
 
-			if (player.isSpectator() || !held.is(ASH) || !Growth.isPlant(level.getBlockState(pos))) {
+			if (player.isSpectator() || !held.is(ASH) || !level.getBlockState(pos).is(PurelyTags.ASH_FERTILIZABLE)) {
 				return InteractionResult.PASS;
 			}
 

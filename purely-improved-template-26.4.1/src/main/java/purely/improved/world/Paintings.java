@@ -1,5 +1,7 @@
 package purely.improved.world;
 
+import net.minecraft.tags.TagKey;
+import purely.improved.PurelyImproved;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -33,13 +35,16 @@ public final class Paintings {
 	}
 
 	private static void change(Entity painting, ItemStack held) {
+		// Paintings in this tag are never changed, and never changed into.
+		var locked = TagKey.create(Registries.PAINTING_VARIANT, PurelyImproved.id("locked"));
 		var current = painting.get(DataComponents.PAINTING_VARIANT);
 
-		if (current == null) return;
+		if (current == null || current.is(locked)) return;
 
 		var sameSize = painting.level().registryAccess().lookupOrThrow(Registries.PAINTING_VARIANT).listElements()
 				.filter(variant -> variant.value().width() == current.value().width()
-						&& variant.value().height() == current.value().height())
+						&& variant.value().height() == current.value().height()
+						&& !variant.is(locked))
 				.toList();
 		var wanted = held.get(DataComponents.PAINTING_VARIANT);
 		var next = wanted;

@@ -1,5 +1,6 @@
 package purely.improved.mixin;
 
+import purely.improved.api.PurelyTags;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -25,7 +26,7 @@ public class LeavesFallMixin {
 
 		// Distance 7 means no log is close enough any more. Placed leaves are persistent.
 		if (!ModConfig.get().leafPiles || !(state.getBlock() instanceof LeavesBlock)
-				|| state.getValue(BlockStateProperties.PERSISTENT) || state.getValue(BlockStateProperties.DISTANCE) != 7
+				|| state.is(PurelyTags.LEAVES_NEVER_FALL) || state.getValue(BlockStateProperties.PERSISTENT) || state.getValue(BlockStateProperties.DISTANCE) != 7
 				|| state.getValue(BlockStateProperties.WATERLOGGED)) {
 			return;
 		}

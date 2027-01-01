@@ -1,0 +1,20 @@
+{
+	"values": [
+		{
+			"id": "minecraft:leather_helmet",
+			"required": false
+		},
+		{
+			"id": "minecraft:leather_chestplate",
+			"required": false
+		},
+		{
+			"id": "minecraft:leather_leggings",
+			"required": false
+		},
+		{
+			"id": "minecraft:leather_boots",
+			"required": false
+		}
+	]
+}
