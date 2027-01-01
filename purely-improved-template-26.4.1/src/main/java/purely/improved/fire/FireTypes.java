@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import purely.improved.PurelyImproved;
 import purely.improved.config.ModConfig;
+import purely.improved.world.Loaded;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -58,9 +59,11 @@ public final class FireTypes {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % 4 != 0 || !ModConfig.get().colouredFire) return;
 
-			for (ServerLevel level : server.getAllLevels()) {
-				for (Entity entity : level.getAllEntities()) {
-					if (entity instanceof LivingEntity) update(level, entity);
+			for (LivingEntity entity : Loaded.living()) {
+				// Almost nothing burns, so everything else is skipped at once.
+				if ((entity.isOnFire() || entity.getAttached(BURNING) != null)
+						&& entity.level() instanceof ServerLevel level) {
+					update(level, entity);
 				}
 			}
 		});

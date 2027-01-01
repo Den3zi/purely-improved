@@ -35,7 +35,7 @@ public class LeavesFallMixin {
 		if (pile != null) {
 			// Saplings, sticks and apples, as when leaves decay. Without this trees could not be replanted.
 			Block.dropResources(state, level, pos);
-			LeafPileBlock.drop(level, pos, pile.defaultBlockState());
+			LeafPileBlock.drop(level, pos, pile.defaultBlockState().setValue(LeafPileBlock.FALLEN, true));
 		}
 	}
 }

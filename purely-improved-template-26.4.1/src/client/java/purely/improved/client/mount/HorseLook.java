@@ -9,4 +9,9 @@ public interface HorseLook {
 	void purelyImproved$setFaded(boolean faded);
 
 	ItemStackRenderState purelyImproved$gear();
+
+	/** Colour of a banner, or 0 for a chest. Used while the horse is see-through. */
+	int purelyImproved$gearColour();
+
+	void purelyImproved$setGearColour(int colour);
 }

@@ -11,16 +11,39 @@ import net.minecraft.world.level.block.Fallable;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.redstone.Orientation;
 
 /** A slab of fallen leaves that falls like sand. Two on top of each other make a full block. */
 public class LeafPileBlock extends SlabBlock implements Fallable {
+	/** Set on piles that fell from a tree. Piles placed by players stay forever. */
+	public static final BooleanProperty FALLEN = BooleanProperty.create("fallen");
 	public final Block leaves;
 
 	public LeafPileBlock(Properties properties, Block leaves) {
 		super(properties);
 		this.leaves = leaves;
+		registerDefaultState(defaultBlockState().setValue(FALLEN, false));
+	}
+
+	@Override
+	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+		super.createBlockStateDefinition(builder);
+		builder.add(FALLEN);
+	}
+
+	@Override
+	protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+		// One slab goes after about three days in the game.
+		if (!state.getValue(FALLEN) || random.nextInt(53) != 0) return;
+
+		if (state.getValue(TYPE) == SlabType.DOUBLE) {
+			level.setBlockAndUpdate(pos, state.setValue(TYPE, SlabType.BOTTOM));
+		} else {
+			level.removeBlock(pos, false);
+		}
 	}
 
 	public static void drop(Level level, BlockPos pos, BlockState state) {

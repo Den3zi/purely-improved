@@ -17,9 +17,8 @@ import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.entity.vehicle.boat.AbstractChestBoat;
 import purely.improved.PurelyImproved;
 import purely.improved.config.ModConfig;
+import purely.improved.world.Loaded;
 
-import java.util.ArrayList;
-import java.util.List;
 
 /** A banner on the second seat of a boat. An invisible armor stand sits there and wears it. */
 public final class BoatBanners {
@@ -38,7 +37,7 @@ public final class BoatBanners {
 			// The click may hit the boat or the banner holder sitting in it.
 			Entity target = entity instanceof ArmorStand && entity.getVehicle() instanceof AbstractBoat ? entity.getVehicle() : entity;
 
-			if (!ModConfig.get().boatBanner || player.isSpectator() || !(target instanceof AbstractBoat boat)
+			if (player.isSpectator() || !(target instanceof AbstractBoat boat)
 					|| boat instanceof AbstractChestBoat) {
 				return InteractionResult.PASS;
 			}
@@ -61,7 +60,7 @@ public final class BoatBanners {
 				return InteractionResult.SUCCESS;
 			}
 
-			if (holder == null && held.is(ItemTags.BANNERS) && boat.getPassengers().size() < 2) {
+			if (ModConfig.get().boatBanner && holder == null && held.is(ItemTags.BANNERS) && boat.getPassengers().size() < 2) {
 				if (level instanceof ServerLevel server) {
 					ArmorStand stand = new ArmorStand(server, boat.getX(), boat.getY(), boat.getZ());
 					stand.setInvisible(true);
@@ -85,25 +84,17 @@ public final class BoatBanners {
 		});
 
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
-			for (ServerLevel level : server.getAllLevels()) {
-				List<ArmorStand> lost = new ArrayList<>();
+			for (ArmorStand stand : Loaded.stands()) {
+				if (!isHolder(stand)) continue;
 
-				for (Entity entity : level.getAllEntities()) {
-					if (!(entity instanceof ArmorStand stand) || !Boolean.TRUE.equals(stand.getAttached(HOLDER))) continue;
-
-					if (stand.getVehicle() instanceof AbstractBoat boat) {
-						// The banner looks backwards.
-						float back = boat.getYRot() + 180.0F;
-						stand.setYRot(back);
-						stand.setYHeadRot(back);
-						stand.setYBodyRot(back);
-					} else {
-						lost.add(stand);
-					}
-				}
-
-				// The boat is gone: give the banner back to the world.
-				for (ArmorStand stand : lost) {
+				if (stand.getVehicle() instanceof AbstractBoat boat) {
+					// The banner looks backwards.
+					float back = boat.getYRot() + 180.0F;
+					stand.setYRot(back);
+					stand.setYHeadRot(back);
+					stand.setYBodyRot(back);
+				} else if (stand.level() instanceof ServerLevel level) {
+					// The boat is gone: give the banner back to the world.
 					Block.popResource(level, stand.blockPosition(), stand.getItemBySlot(EquipmentSlot.HEAD).copy());
 					stand.discard();
 				}

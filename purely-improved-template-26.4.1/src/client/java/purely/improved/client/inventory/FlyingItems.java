@@ -16,7 +16,7 @@ import java.util.List;
 public final class FlyingItems {
 	private static final long DURATION = 180_000_000L;
 
-	private record Flight(ItemStack stack, Slot to, ItemStack previous, int fromX, int fromY, int toX, int toY, long start) {
+	private record Flight(ItemStack stack, ItemStack previous, int fromX, int fromY, int toX, int toY, long start) {
 	}
 
 	private static final List<Flight> FLIGHTS = new ArrayList<>();
@@ -28,7 +28,6 @@ public final class FlyingItems {
 	public static void register() {
 		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
 			if (screen instanceof AbstractContainerScreen<?> container) {
-				FLIGHTS.clear();
 				watched = null;
 				ScreenEvents.afterExtract(screen).register((current, graphics) -> draw(container, graphics));
 			}
@@ -127,7 +126,21 @@ public final class FlyingItems {
 		long now = System.nanoTime();
 
 		for (Flight flight : FLIGHTS) {
-			if (flight.to == slot && flight.previous != null && now - flight.start <= DURATION) {
+			// Compared by place: a screen opened again has new slot objects.
+			if (flight.toX == slot.x && flight.toY == slot.y && flight.previous != null && now - flight.start <= DURATION) {
+				return flight.previous;
+			}
+		}
+
+		return actual;
+	}
+
+	/** The same for a place that is not a real slot, like the extra horse slot. */
+	public static ItemStack displayedAt(int x, int y, ItemStack actual) {
+		long now = System.nanoTime();
+
+		for (Flight flight : FLIGHTS) {
+			if (flight.toX == x && flight.toY == y && flight.previous != null && now - flight.start <= DURATION) {
 				return flight.previous;
 			}
 		}
@@ -137,8 +150,12 @@ public final class FlyingItems {
 
 	/** previous is what the target slot shows until the item lands, or null to leave the slot as it is. */
 	public static void fly(ItemStack stack, Slot from, Slot to, ItemStack previous) {
+		fly(stack, from.x, from.y, to.x, to.y, previous);
+	}
+
+	public static void fly(ItemStack stack, int fromX, int fromY, int toX, int toY, ItemStack previous) {
 		if (ModConfig.get().flyingItems && FLIGHTS.size() < 64) {
-			FLIGHTS.add(new Flight(stack.copy(), to, previous, from.x, from.y, to.x, to.y, System.nanoTime()));
+			FLIGHTS.add(new Flight(stack.copy(), previous, fromX, fromY, toX, toY, System.nanoTime()));
 		}
 	}
 

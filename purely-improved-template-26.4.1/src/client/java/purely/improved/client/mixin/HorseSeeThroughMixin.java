@@ -6,9 +6,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -43,11 +45,37 @@ public abstract class HorseSeeThroughMixin {
 
 		ItemStack gear = Horses.isHorse(entity) && ModConfig.get().betterHorses ? HorseGear.get(entity) : ItemStack.EMPTY;
 
+		look.purelyImproved$setGearColour(gear.getItem() instanceof BannerItem banner
+				? 0xFF000000 | purelyImproved$rgb(banner.getColor().getSerializedName()) : 0);
+
 		if (gear.isEmpty()) {
 			look.purelyImproved$gear().clear();
 		} else {
 			client.getItemModelResolver().updateForLiving(look.purelyImproved$gear(), gear, ItemDisplayContext.FIXED, entity);
 		}
+	}
+
+	// The sixteen dye colours.
+	@Unique
+	private static int purelyImproved$rgb(String dye) {
+		return switch (dye) {
+			case "orange" -> 0xF9801D;
+			case "magenta" -> 0xC74EBD;
+			case "light_blue" -> 0x3AB3DA;
+			case "yellow" -> 0xFED83D;
+			case "lime" -> 0x80C71F;
+			case "pink" -> 0xF38BAA;
+			case "gray" -> 0x474F52;
+			case "light_gray" -> 0x9D9D97;
+			case "cyan" -> 0x169C9C;
+			case "purple" -> 0x8932B8;
+			case "blue" -> 0x3C44AA;
+			case "brown" -> 0x835432;
+			case "green" -> 0x5E7C16;
+			case "red" -> 0xB02E26;
+			case "black" -> 0x1D1D21;
+			default -> 0xF9FFFE;
+		};
 	}
 
 	// The game draws see-through things at 15%; half is easier to read.

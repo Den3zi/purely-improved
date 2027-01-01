@@ -2,6 +2,7 @@ package purely.improved.world;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -28,7 +29,10 @@ public final class ThornProtection {
 			}
 
 			if (source.is(DamageTypes.SWEET_BERRY_BUSH)) {
-				return !(wears(player, EquipmentSlot.LEGS, false) && wears(player, EquipmentSlot.FEET, false));
+				if (!(wears(player, EquipmentSlot.LEGS, false) && wears(player, EquipmentSlot.FEET, false))) return true;
+
+				wear(player, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+				return false;
 			}
 
 			if (source.is(DamageTypes.CACTUS)) {
@@ -37,11 +41,31 @@ public final class ThornProtection {
 						&& wears(player, EquipmentSlot.LEGS, true) && wears(player, EquipmentSlot.FEET, true)
 						&& (height < 2 || wears(player, EquipmentSlot.CHEST, true))
 						&& (height < 3 || wears(player, EquipmentSlot.HEAD, true));
-				return !safe;
+				if (!safe) return true;
+
+				wear(player, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+				if (height >= 2) wear(player, EquipmentSlot.CHEST);
+				if (height >= 3) wear(player, EquipmentSlot.HEAD);
+				return false;
 			}
 
 			return true;
 		});
+	}
+
+	/** One point of durability every three seconds in the thorns. */
+	private static void wear(Player player, EquipmentSlot... slots) {
+		if (player.level().getGameTime() % 60 != 0) return;
+
+		for (EquipmentSlot slot : slots) {
+			player.getItemBySlot(slot).hurtAndBreak(1, player, slot);
+		}
+	}
+
+	/** Used to stop the game's own, much faster wear. */
+	public static boolean shields(Player player) {
+		return ModConfig.get().thornProtection
+				&& wears(player, EquipmentSlot.LEGS, false) && wears(player, EquipmentSlot.FEET, false);
 	}
 
 	private static boolean wears(Player player, EquipmentSlot slot, boolean cactus) {
@@ -53,6 +77,9 @@ public final class ThornProtection {
 			case LEGS -> stack.is(ItemTags.LEG_ARMOR);
 			default -> stack.is(ItemTags.FOOT_ARMOR);
 		};
+		// Armor of other mods may be missing from the tags: anything with durability in the slot counts,
+		// except wings.
+		armor |= stack.isDamageableItem() && !stack.has(DataComponents.GLIDER);
 		boolean leather = stack.is(Items.LEATHER_HELMET) || stack.is(Items.LEATHER_CHESTPLATE)
 				|| stack.is(Items.LEATHER_LEGGINGS) || stack.is(Items.LEATHER_BOOTS);
 		return armor && !(cactus && leather);

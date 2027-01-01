@@ -13,6 +13,19 @@ public class HorseStateMixin implements HorseLook {
 	@Unique
 	private final ItemStackRenderState purelyImproved$gearState = new ItemStackRenderState();
 
+	@Unique
+	private int purelyImproved$gearColour;
+
+	@Override
+	public int purelyImproved$gearColour() {
+		return purelyImproved$gearColour;
+	}
+
+	@Override
+	public void purelyImproved$setGearColour(int colour) {
+		purelyImproved$gearColour = colour;
+	}
+
 	@Override
 	public boolean purelyImproved$isFaded() {
 		return purelyImproved$faded;

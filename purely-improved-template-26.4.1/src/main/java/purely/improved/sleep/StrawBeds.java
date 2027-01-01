@@ -75,6 +75,22 @@ public final class StrawBeds {
 			// One tick later the game is done removing the bed.
 			RESTORE.forEach(StrawBeds::restore);
 			RESTORE.clear();
+
+			// Forget used beds that are gone, so a new bed in the same place is not treated as used.
+			if (server.getTickCount() % 40 != 0) return;
+
+			for (ServerLevel level : server.getAllLevels()) {
+				List<Long> used = used(level);
+
+				if (used.isEmpty()) continue;
+
+				List<Long> left = used.stream().filter(value -> {
+					BlockPos pos = BlockPos.of(value);
+					return !level.isLoaded(pos) || isStraw(level.getBlockState(pos));
+				}).toList();
+
+				if (left.size() != used.size()) level.setAttached(USED, new ArrayList<>(left));
+			}
 		});
 
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {

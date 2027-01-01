@@ -88,6 +88,13 @@ public class ModMenuIntegration implements ModMenuApi {
 		riding.setExpanded(false);
 		category.addEntry(riding.build());
 
+		SubCategoryBuilder extras = entries.startSubCategory(Component.translatable("purely-improved.config.extras"));
+		add(extras, entries, "paintingSwap", config.paintingSwap, value -> config.paintingSwap = value);
+		add(extras, entries, "advancementLinks", config.advancementLinks, value -> config.advancementLinks = value);
+		add(extras, entries, "weatherGrowth", config.weatherGrowth, value -> config.weatherGrowth = value);
+		extras.setExpanded(false);
+		category.addEntry(extras.build());
+
 		return builder.build();
 	}
 

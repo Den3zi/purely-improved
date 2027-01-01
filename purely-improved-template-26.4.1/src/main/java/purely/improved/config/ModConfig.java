@@ -19,6 +19,9 @@ public class ModConfig {
 	public boolean droppedItems = true;
 	public boolean burningEntities = true;
 	public boolean graves = true;
+	public boolean paintingSwap = true;
+	public boolean advancementLinks = true;
+	public boolean weatherGrowth = true;
 	public boolean betterHorses = true;
 	public boolean boatJump = true;
 	public boolean boatBanner = true;

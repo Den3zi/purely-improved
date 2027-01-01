@@ -16,6 +16,9 @@ import purely.improved.fire.FireTypes;
 import purely.improved.leaves.LeafPiles;
 import purely.improved.mount.BoatBanners;
 import purely.improved.mount.HorseGear;
+import purely.improved.advancement.AdvancementLinks;
+import purely.improved.world.Loaded;
+import purely.improved.world.Paintings;
 import purely.improved.mount.Horses;
 import purely.improved.world.ThornProtection;
 
@@ -37,6 +40,7 @@ public class PurelyImproved implements ModInitializer {
 		// Proceed with mild caution.
 
 		ModConfig.load();
+		Loaded.register();
 		GraveContent.register();
 		Sorting.register();
 		SafeSleep.register();
@@ -52,6 +56,8 @@ public class PurelyImproved implements ModInitializer {
 		BoatBanners.register();
 		HorseGear.register();
 		ModCreativeTab.register();
+		Paintings.register();
+		AdvancementLinks.register();
 	}
 
 	public static Identifier id(String path) {

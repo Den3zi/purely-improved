@@ -15,7 +15,10 @@
 		"BannerHolderMixin",
 		"BoatJumpMixin",
 		"HorseInventoryAccessor",
-		"HorseColumnsMixin"
+		"HorseColumnsMixin",
+		"AdvancementNameMixin",
+		"GrowthMixin",
+		"ThornArmorMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

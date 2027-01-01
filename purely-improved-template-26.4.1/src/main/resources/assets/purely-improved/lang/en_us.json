@@ -67,5 +67,13 @@
 	"purely-improved.tab": "Purely Improved",
 	"purely-improved.horse.storage": "Horse chest",
 	"purely-improved.horse.chestNotEmpty": "Empty the horse chest first.",
-	"item.purely-improved.gear_icon": "Gear"
+	"item.purely-improved.gear_icon": "Gear",
+	"purely-improved.config.extras": "Extras",
+	"purely-improved.config.paintingSwap": "Change paintings",
+	"purely-improved.config.advancementLinks": "Clickable advancements",
+	"purely-improved.config.weatherGrowth": "Weather changes plant growth",
+	"purely-improved.config.growthLabel": "Plant growth time",
+	"purely-improved.growth.done": "Grown",
+	"purely-improved.growth.left": "About %s min %s s to grow",
+	"block.purely-improved.ash": "Ash"
 }

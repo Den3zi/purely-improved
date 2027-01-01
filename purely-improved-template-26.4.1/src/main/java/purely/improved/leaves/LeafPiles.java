@@ -58,6 +58,7 @@ public final class LeafPiles {
 			// Sound, hardness, map colour and burning are the same as for the leaves.
 			BlockBehaviour.Properties properties = BlockBehaviour.Properties.ofFullCopy(leaves)
 					.setId(ResourceKey.create(Registries.BLOCK, id))
+					.randomTicks()
 					.noOcclusion()
 					.noLootTable();
 

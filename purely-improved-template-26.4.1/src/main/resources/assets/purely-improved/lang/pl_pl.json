@@ -67,5 +67,13 @@
 	"purely-improved.tab": "Purely Improved",
 	"purely-improved.horse.storage": "Skrzynia konia",
 	"purely-improved.horse.chestNotEmpty": "Najpierw opróżnij skrzynię konia.",
-	"item.purely-improved.gear_icon": "Zębatka"
+	"item.purely-improved.gear_icon": "Zębatka",
+	"purely-improved.config.extras": "Dodatki",
+	"purely-improved.config.paintingSwap": "Zmiana obrazów",
+	"purely-improved.config.advancementLinks": "Klikalne osiągnięcia",
+	"purely-improved.config.weatherGrowth": "Pogoda wpływa na rośliny",
+	"purely-improved.config.growthLabel": "Czas wzrostu roślin",
+	"purely-improved.growth.done": "Wyrośnięte",
+	"purely-improved.growth.left": "Ok. %s min %s s do wzrostu",
+	"block.purely-improved.ash": "Popiół"
 }

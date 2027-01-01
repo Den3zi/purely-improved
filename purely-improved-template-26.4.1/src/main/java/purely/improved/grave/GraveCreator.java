@@ -48,6 +48,8 @@ public final class GraveCreator {
 		// Find a place first: if there is none, items drop the normal way.
 		BlockPos pos = findPlace(level, player.blockPosition());
 
+		if (pos != null) pos = settle(level, pos);
+
 		if (pos == null || !level.setBlockAndUpdate(pos, GraveContent.BLOCK.defaultBlockState())
 				|| !(level.getBlockEntity(pos) instanceof GraveBlockEntity grave)) {
 			PurelyImproved.LOGGER.warn("No place for a grave of {}", player.getUUID());
@@ -114,6 +116,17 @@ public final class GraveCreator {
 		}
 
 		return null;
+	}
+
+	/** Lowers the grave onto the ground. Stays where it is if there is nothing below (the void). */
+	private static BlockPos settle(ServerLevel level, BlockPos pos) {
+		BlockPos low = pos;
+
+		while (low.getY() > level.getMinY() && isFree(level, low.below())) {
+			low = low.below();
+		}
+
+		return low.getY() > level.getMinY() ? low : pos;
 	}
 
 	private static boolean isFree(ServerLevel level, BlockPos pos) {

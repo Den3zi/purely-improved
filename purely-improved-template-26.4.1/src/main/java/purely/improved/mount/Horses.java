@@ -13,7 +13,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -28,6 +27,7 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.phys.AABB;
 import purely.improved.PurelyImproved;
 import purely.improved.config.ModConfig;
+import purely.improved.world.Loaded;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -142,10 +142,8 @@ public final class Horses {
 
 			if (time % 10 != 0 || !ModConfig.get().betterHorses) return;
 
-			for (ServerLevel level : server.getAllLevels()) {
-				for (Entity entity : level.getAllEntities()) {
-					if (isHorse(entity)) behave((AbstractHorse) entity);
-				}
+			for (AbstractHorse horse : Loaded.horses()) {
+				if (isHorse(horse)) behave(horse);
 			}
 		});
 	}

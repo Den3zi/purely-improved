@@ -10,19 +10,21 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.equine.AbstractChestedHorse;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import purely.improved.PurelyImproved;
 import purely.improved.config.ModConfig;
 import purely.improved.mixin.HorseInventoryAccessor;
+import purely.improved.world.Loaded;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -66,6 +68,14 @@ public final class HorseGear {
 			if (gear.isEmpty()) return;
 
 			// The game itself drops what was in the horse's slots.
+			// Unless the slots were never filled, because the horse upgrade is switched off.
+			SimpleContainer slots = ((HorseInventoryAccessor) entity).purelyImproved$getInventory();
+			List<Entry> stored = entity.getAttached(STORAGE);
+
+			if (stored != null && (slots == null || slots.getContainerSize() != SIZE)) {
+				stored.forEach(entry -> Block.popResource(entity.level(), entity.blockPosition(), entry.stack().copy()));
+			}
+
 			Block.popResource(entity.level(), entity.blockPosition(), gear.copy());
 			entity.removeAttached(STORAGE);
 			entity.removeAttached(GEAR);
@@ -73,12 +83,10 @@ public final class HorseGear {
 
 		// The game does not save a horse's slots, so they are copied to the horse whenever they change.
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
-			for (ServerLevel level : server.getAllLevels()) {
-				for (Entity entity : level.getAllEntities()) {
-					if (entity instanceof AbstractHorse horse && horse.isAlive() && hasChest(horse)) {
-						prepare(horse);
-						save(horse);
-					}
+			for (AbstractHorse horse : Loaded.horses()) {
+				if (horse.isAlive() && hasChest(horse)) {
+					prepare(horse);
+					save(horse);
 				}
 			}
 		});
@@ -138,42 +146,101 @@ public final class HorseGear {
 		ItemStack gear = get(horse);
 		ItemStack carried = player.containerMenu.getCarried();
 
-		if (gear.isEmpty()) {
-			// Donkeys and mules carry chests of their own.
-			boolean chest = carried.is(Items.CHEST) && !(horse instanceof AbstractChestedHorse);
+		if (payload.fromSlot() >= 0) {
+			// Shift-click on an inventory item: move one into the empty horse slot.
+			if (!gear.isEmpty() || payload.fromSlot() >= player.containerMenu.slots.size()) return;
 
-			if (chest || carried.is(ItemTags.BANNERS)) {
-				horse.setAttached(GEAR, carried.copyWithCount(1));
-				carried.shrink(1);
-				player.containerMenu.broadcastChanges();
+			Slot slot = player.containerMenu.slots.get(payload.fromSlot());
 
-				if (chest) {
-					prepare(horse);
-					// Opened again, now with the chest slots.
-					horse.openCustomInventoryScreen(player);
-				}
+			if (slot.container instanceof Inventory && fits(horse, slot.getItem())) {
+				ItemStack one = slot.getItem().copyWithCount(1);
+				slot.getItem().shrink(1);
+				slot.setChanged();
+				change(player, horse, one, carried.copy());
 			}
-		} else if (payload.rightClick() && carried.isEmpty()) {
-			boolean chest = gear.is(Items.CHEST);
+		} else if (payload.shift()) {
+			// Shift-click on the horse slot: back into the inventory.
+			if (gear.isEmpty() || !canRemove(player, horse)) return;
 
-			if (chest) {
-				prepare(horse);
+			ItemStack old = gear.copy();
+			change(player, horse, ItemStack.EMPTY, carried.copy());
+			give(player, old);
+		} else if (fits(horse, carried)) {
+			// Put in, or swap with what is there.
+			if (!gear.isEmpty() && !canRemove(player, horse)) return;
 
-				if (!((HorseInventoryAccessor) horse).purelyImproved$getInventory().isEmpty()) {
-					player.sendSystemMessage(Component.translatable("purely-improved.horse.chestNotEmpty"));
-					return;
-				}
+			ItemStack old = gear.copy();
+			ItemStack rest = carried.copy();
+			ItemStack one = rest.split(1);
+
+			if (rest.isEmpty()) {
+				change(player, horse, one, old);
+			} else {
+				change(player, horse, one, rest);
+				give(player, old);
 			}
-
-			player.containerMenu.setCarried(gear.copy());
-			horse.removeAttached(GEAR);
-			horse.removeAttached(STORAGE);
-			player.containerMenu.broadcastChanges();
-
-			if (chest) {
-				((HorseInventoryAccessor) horse).purelyImproved$setInventory(new SimpleContainer(0));
-				horse.openCustomInventoryScreen(player);
-			}
+		} else if (carried.isEmpty() && !gear.isEmpty() && canRemove(player, horse)) {
+			change(player, horse, ItemStack.EMPTY, gear.copy());
 		}
+	}
+
+	private static boolean fits(AbstractHorse horse, ItemStack stack) {
+		// Donkeys and mules carry chests of their own.
+		return stack.is(ItemTags.BANNERS) || stack.is(Items.CHEST) && !(horse instanceof AbstractChestedHorse);
+	}
+
+	private static boolean canRemove(ServerPlayer player, AbstractHorse horse) {
+		if (!get(horse).is(Items.CHEST)) return true;
+
+		prepare(horse);
+
+		if (((HorseInventoryAccessor) horse).purelyImproved$getInventory().isEmpty()) return true;
+
+		player.sendSystemMessage(Component.translatable("purely-improved.horse.chestNotEmpty"));
+		return false;
+	}
+
+	private static void give(ServerPlayer player, ItemStack stack) {
+		if (stack.isEmpty()) return;
+
+		player.getInventory().add(stack);
+
+		if (!stack.isEmpty()) {
+			Block.popResource(player.level(), player.blockPosition(), stack);
+		}
+	}
+
+	/** Sets the new content of the slot and leaves cursor on the mouse cursor. */
+	private static void change(ServerPlayer player, AbstractHorse horse, ItemStack gear, ItemStack cursor) {
+		boolean had = get(horse).is(Items.CHEST);
+		boolean has = gear.is(Items.CHEST);
+
+		if (gear.isEmpty()) {
+			horse.removeAttached(GEAR);
+		} else {
+			horse.setAttached(GEAR, gear);
+		}
+
+		if (had != has) {
+			horse.removeAttached(STORAGE);
+
+			if (has) {
+				prepare(horse);
+			} else {
+				((HorseInventoryAccessor) horse).purelyImproved$setInventory(new SimpleContainer(0));
+			}
+
+			// The screen is opened again for the new slots. An item on the cursor would be put away
+			// by closing the old one, so it is handed over afterwards.
+			player.containerMenu.setCarried(ItemStack.EMPTY);
+			// Closing first would grab the mouse and put it in the middle of the screen. The old menu
+			// is retired quietly instead, and the new screen simply replaces the old one.
+			player.containerMenu.removed(player);
+			player.containerMenu = player.inventoryMenu;
+			horse.openCustomInventoryScreen(player);
+		}
+
+		player.containerMenu.setCarried(cursor);
+		player.containerMenu.broadcastChanges();
 	}
 }
