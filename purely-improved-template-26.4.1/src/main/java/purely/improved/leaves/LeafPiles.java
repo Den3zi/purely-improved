@@ -67,6 +67,7 @@ public final class LeafPiles {
 	}
 
 	public static void register() {
+		TreeFelling.register();
 		for (String wood : WOODS) {
 			Block leaves = BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(wood + "_leaves"));
 			// The azalea leaves have no "_leaves" after the wood name in the usual order.

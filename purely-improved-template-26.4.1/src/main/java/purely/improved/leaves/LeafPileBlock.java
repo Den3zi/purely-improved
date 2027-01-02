@@ -68,7 +68,7 @@ public class LeafPileBlock extends SlabBlock implements Fallable {
 		if (pos.getY() <= level.getMinY()) return;
 
 		BlockState below = level.getBlockState(pos.below());
-		boolean ontoPile = below.is(this) && below.getValue(TYPE) == SlabType.BOTTOM;
+		boolean ontoPile = below.getBlock() instanceof LeafPileBlock && below.getValue(TYPE) == SlabType.BOTTOM;
 
 		if (FallingBlock.isFree(below) || below.is(PurelyTags.LEAF_PILE_REPLACEABLE) || ontoPile && state.getValue(TYPE) != SlabType.DOUBLE) {
 			BlockState falling = state.getValue(TYPE) == SlabType.TOP ? state.setValue(TYPE, SlabType.BOTTOM) : state;
@@ -87,7 +87,8 @@ public class LeafPileBlock extends SlabBlock implements Fallable {
 		BlockState there = level.getBlockState(pos);
 		boolean full = falling.getValue(TYPE) == SlabType.DOUBLE;
 
-		if (there.is(this) && there.getValue(TYPE) != SlabType.DOUBLE) {
+		// Any two slabs make one full block; it keeps the colour of the lower one.
+		if (there.getBlock() instanceof LeafPileBlock && there.getValue(TYPE) != SlabType.DOUBLE) {
 			level.setBlockAndUpdate(pos, there.setValue(TYPE, SlabType.DOUBLE).setValue(WATERLOGGED, false));
 
 			// Half a block is left over if a full one landed on a slab.
