@@ -57,6 +57,8 @@ public class ModConfig {
 	@Option("mobs")
 	public boolean attackThroughPlants = true;
 	@Option("world")
+	public boolean visualWorkstations = true;
+	@Option("world")
 	public boolean doubleDoors = true;
 	@Option("world")
 	public boolean cactusKeepsItems = true;

@@ -19,6 +19,7 @@ import purely.improved.mount.HorseGear;
 import purely.improved.advancement.AdvancementLinks;
 import purely.improved.world.Loaded;
 import purely.improved.world.Paintings;
+import purely.improved.station.Stations;
 import purely.improved.mount.Horses;
 import purely.improved.world.ThornProtection;
 
@@ -57,6 +58,7 @@ public class PurelyImproved implements ModInitializer {
 		HorseGear.register();
 		ModCreativeTab.register();
 		Paintings.register();
+		Stations.register();
 		AdvancementLinks.register();
 	}
 

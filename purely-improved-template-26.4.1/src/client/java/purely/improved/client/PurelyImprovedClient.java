@@ -15,6 +15,7 @@ import purely.improved.client.mount.HorseSwim;
 import purely.improved.client.mount.HorseSprintKey;
 import purely.improved.client.mount.HorseGearClient;
 import purely.improved.client.advancement.AdvancementOpener;
+import purely.improved.client.station.StationRenderer;
 import purely.improved.client.combat.AttackThroughPlants;
 import purely.improved.client.nametag.NameTagScreen;
 import purely.improved.client.zoom.SpyglassZoom;
@@ -38,5 +39,6 @@ public class PurelyImprovedClient implements ClientModInitializer {
 		HorseSprintKey.register();
 		HorseGearClient.register();
 		AdvancementOpener.register();
+		StationRenderer.register();
 	}
 }

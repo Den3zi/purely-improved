@@ -80,5 +80,6 @@
 	"purely-improved.config.off": "Wyłączone",
 	"purely-improved.config.done": "Gotowe",
 	"purely-improved.config.cancel": "Anuluj",
-	"purely-improved.config.defaults": "Domyślne"
+	"purely-improved.config.defaults": "Domyślne",
+	"purely-improved.config.visualWorkstations": "Przedmioty na stołach"
 }

@@ -18,7 +18,9 @@
 		"HorseColumnsMixin",
 		"AdvancementNameMixin",
 		"GrowthMixin",
-		"ThornArmorMixin"
+		"ThornArmorMixin",
+		"StationMenuMixin",
+		"StationOpenMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

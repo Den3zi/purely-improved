@@ -80,5 +80,6 @@
 	"purely-improved.config.off": "Off",
 	"purely-improved.config.done": "Done",
 	"purely-improved.config.cancel": "Cancel",
-	"purely-improved.config.defaults": "Defaults"
+	"purely-improved.config.defaults": "Defaults",
+	"purely-improved.config.visualWorkstations": "Items stay on workstations"
 }

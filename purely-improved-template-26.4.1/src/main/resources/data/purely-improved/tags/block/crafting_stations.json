@@ -1,0 +1,12 @@
+{
+	"values": [
+		{
+			"id": "minecraft:crafting_table",
+			"required": false
+		},
+		{
+			"id": "#c:player_workstations/crafting_tables",
+			"required": false
+		}
+	]
+}
