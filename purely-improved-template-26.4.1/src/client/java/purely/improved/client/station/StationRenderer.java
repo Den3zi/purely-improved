@@ -87,9 +87,26 @@ public final class StationRenderer {
 			// The game draws block items at half size, which makes them tiny here.
 			float scale = block ? place.scale() * 1.5F : place.scale();
 
+			double x = place.x();
+			double y = place.y();
+			double z = place.z();
+			float yaw = place.yaw();
+
+			if (place.floating()) {
+				double seconds = (System.currentTimeMillis() % 3_600_000L) / 1000.0;
+				double turn = seconds * 0.8;
+				double awayX = x - 0.5;
+				double awayZ = z - 0.5;
+				// Items away from the middle circle around it.
+				x = 0.5 + awayX * Math.cos(turn) - awayZ * Math.sin(turn);
+				z = 0.5 + awayX * Math.sin(turn) + awayZ * Math.cos(turn);
+				y += Math.sin(seconds * 2.0) * 0.02;
+				yaw += (float) (seconds * 45.0 % 360.0);
+			}
+
 			pose.pushPose();
-			pose.translate(pos.getX() + place.x() - camera.x, pos.getY() + place.y() - camera.y, pos.getZ() + place.z() - camera.z);
-			pose.mulPose(new Matrix4f().rotationY((float) Math.toRadians(place.yaw())));
+			pose.translate(pos.getX() + x - camera.x, pos.getY() + y - camera.y, pos.getZ() + z - camera.z);
+			pose.mulPose(new Matrix4f().rotationY((float) Math.toRadians(yaw)));
 
 			if (block || place.upright()) {
 				pose.translate(0.0, scale * (block ? 0.25 : 0.5), 0.0);

@@ -1,0 +1,12 @@
+{
+	"values": [
+		{
+			"id": "minecraft:cartography_table",
+			"required": false
+		},
+		{
+			"id": "#c:player_workstations/cartography_tables",
+			"required": false
+		}
+	]
+}

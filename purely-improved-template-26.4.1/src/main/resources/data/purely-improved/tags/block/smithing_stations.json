@@ -1,0 +1,12 @@
+{
+	"values": [
+		{
+			"id": "minecraft:smithing_table",
+			"required": false
+		},
+		{
+			"id": "#c:player_workstations/smithing_tables",
+			"required": false
+		}
+	]
+}

@@ -1,0 +1,12 @@
+{
+	"values": [
+		{
+			"id": "minecraft:grindstone",
+			"required": false
+		},
+		{
+			"id": "#c:player_workstations/grindstones",
+			"required": false
+		}
+	]
+}

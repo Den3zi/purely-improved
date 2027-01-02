@@ -1,0 +1,12 @@
+{
+	"values": [
+		{
+			"id": "minecraft:enchanting_table",
+			"required": false
+		},
+		{
+			"id": "#c:player_workstations/enchanting_tables",
+			"required": false
+		}
+	]
+}

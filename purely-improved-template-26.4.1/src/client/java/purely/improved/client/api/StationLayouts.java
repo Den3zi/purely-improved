@@ -13,9 +13,14 @@ import java.util.Map;
 public final class StationLayouts {
 	/**
 	 * x, y, z are measured from the block's lower north west corner. yaw turns the item around the
-	 * upright axis (degrees). A flat item lies down unless upright is set.
+	 * upright axis (degrees). A flat item lies down unless upright is set. A floating item turns and
+	 * bobs; if it is placed away from the middle of the block, it also circles around the middle.
 	 */
-	public record Place(float x, float y, float z, float yaw, float scale, boolean upright) {
+	public record Place(float x, float y, float z, float yaw, float scale, boolean upright, boolean floating) {
+		public Place(float x, float y, float z, float yaw, float scale, boolean upright) {
+			this(x, y, z, yaw, scale, upright, false);
+		}
+
 	}
 
 	@FunctionalInterface
@@ -45,6 +50,61 @@ public final class StationLayouts {
 			return new Place(0.5F + length.getStepX() * along, 1.0F, 0.5F + length.getStepZ() * along,
 					180.0F - viewer.toYRot(), 0.3F, false);
 		});
+	}
+
+	static {
+		// The item floats under the book, lapis circles around it.
+		register(VisualWorkstations.ENCHANTING, (slot, state, viewer) ->
+				new Place(slot == 0 ? 0.5F : 0.82F, 0.8F, 0.5F, 0.0F, slot == 0 ? 0.24F : 0.14F, true, true));
+		// On the two bearings beside the wheel.
+		register(VisualWorkstations.GRINDSTONE, (slot, state, viewer) -> {
+			Direction side = facing(state, viewer).getClockWise();
+			float out = slot == 0 ? -0.31F : 0.31F;
+			return new Place(0.5F + side.getStepX() * out, 0.8125F, 0.5F + side.getStepZ() * out,
+					180.0F - facing(state, viewer).toYRot(), 0.14F, false);
+		});
+		// In front of the saw blade.
+		register(VisualWorkstations.STONECUTTER, (slot, state, viewer) -> {
+			Direction front = facing(state, viewer);
+			return new Place(0.5F + front.getStepX() * 0.27F, 0.5625F, 0.5F + front.getStepZ() * 0.27F,
+					-front.toYRot(), 0.24F, false);
+		});
+		// Template, equipment and material in a row.
+		register(VisualWorkstations.SMITHING, (slot, state, viewer) -> {
+			Direction right = viewer.getClockWise();
+			float across = (slot - 1) * 0.28F;
+			return new Place(0.5F + right.getStepX() * across, 1.0F, 0.5F + right.getStepZ() * across,
+					180.0F - viewer.toYRot(), 0.22F, false);
+		});
+		// The banner hangs on the front, dye and pattern lie on the top edge above it.
+		register(VisualWorkstations.LOOM, (slot, state, viewer) -> {
+			Direction front = facing(state, viewer);
+
+			if (slot == 0) {
+				return new Place(0.5F + front.getStepX() * 0.53F, 0.2F, 0.5F + front.getStepZ() * 0.53F,
+						-front.toYRot(), 0.4F, true);
+			}
+
+			Direction side = front.getClockWise();
+			float across = slot == 1 ? -0.2F : 0.2F;
+			return new Place(0.5F + front.getStepX() * 0.32F + side.getStepX() * across, 1.0F,
+					0.5F + front.getStepZ() * 0.32F + side.getStepZ() * across, -front.toYRot(), 0.18F, false);
+		});
+		// The map in the middle, the second item in a corner.
+		register(VisualWorkstations.CARTOGRAPHY, (slot, state, viewer) -> {
+			Direction right = viewer.getClockWise();
+			float across = slot == 0 ? 0.0F : 0.32F;
+			float away = slot == 0 ? 0.0F : 0.32F;
+			return new Place(0.5F + right.getStepX() * across + viewer.getStepX() * away, slot == 0 ? 1.0F : 1.02F,
+					0.5F + right.getStepZ() * across + viewer.getStepZ() * away,
+					180.0F - viewer.toYRot(), slot == 0 ? 0.55F : 0.18F, false);
+		});
+	}
+
+	// The side the block faces, or the viewer for blocks without one.
+	private static Direction facing(BlockState state, Direction viewer) {
+		return state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
+				? state.getValue(BlockStateProperties.HORIZONTAL_FACING) : viewer.getOpposite();
 	}
 
 	private StationLayouts() {

@@ -20,7 +20,8 @@
 		"GrowthMixin",
 		"ThornArmorMixin",
 		"StationMenuMixin",
-		"StationOpenMixin"
+		"StationOpenMixin",
+		"StationEnchantMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

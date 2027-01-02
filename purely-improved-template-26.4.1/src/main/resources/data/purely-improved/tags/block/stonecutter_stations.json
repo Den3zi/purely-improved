@@ -1,0 +1,12 @@
+{
+	"values": [
+		{
+			"id": "minecraft:stonecutter",
+			"required": false
+		},
+		{
+			"id": "#c:player_workstations/stonecutters",
+			"required": false
+		}
+	]
+}
