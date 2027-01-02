@@ -75,5 +75,10 @@
 	"purely-improved.config.growthLabel": "Czas wzrostu roślin",
 	"purely-improved.growth.done": "Wyrośnięte",
 	"purely-improved.growth.left": "Ok. %s min %s s do wzrostu",
-	"block.purely-improved.ash": "Popiół"
+	"block.purely-improved.ash": "Popiół",
+	"purely-improved.config.on": "Włączone",
+	"purely-improved.config.off": "Wyłączone",
+	"purely-improved.config.done": "Gotowe",
+	"purely-improved.config.cancel": "Anuluj",
+	"purely-improved.config.defaults": "Domyślne"
 }

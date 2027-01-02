@@ -75,5 +75,10 @@
 	"purely-improved.config.growthLabel": "Plant growth time",
 	"purely-improved.growth.done": "Grown",
 	"purely-improved.growth.left": "About %s min %s s to grow",
-	"block.purely-improved.ash": "Ash"
+	"block.purely-improved.ash": "Ash",
+	"purely-improved.config.on": "On",
+	"purely-improved.config.off": "Off",
+	"purely-improved.config.done": "Done",
+	"purely-improved.config.cancel": "Cancel",
+	"purely-improved.config.defaults": "Defaults"
 }
